@@ -3833,6 +3833,13 @@ const Preferences = class {
     )
 
     this._settings.bind(
+      'disable-panel-window-drag',
+      this._builder.get_object('disable_panel_window_drag_switch'),
+      'active',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
       'stockgs-force-hotcorner',
       this._builder.get_object('stockgs_hotcorner_switch'),
       'active',

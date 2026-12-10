@@ -188,6 +188,17 @@
         </child>
         <child>
           <object class="AdwActionRow">
+            <property name="subtitle" translatable="yes">Do not activate or drag maximized windows by clicking or dragging an empty area of the panel</property>
+            <property name="title" translatable="yes">Ignore maximized windows on empty panel areas</property>
+            <child>
+              <object class="GtkSwitch" id="disable_panel_window_drag_switch">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow">
             <property name="title" translatable="yes">Force Activities hot corner on primary monitor</property>
             <child>
               <object class="GtkSwitch" id="stockgs_hotcorner_switch">
