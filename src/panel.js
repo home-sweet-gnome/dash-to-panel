@@ -194,6 +194,9 @@ export const Panel = GObject.registerClass(
         })
       }
 
+      this._clickGesture = !isStandalone ? this.panel._clickGesture : null
+      this._clickGestureEnabled = this._clickGesture?.get_enabled() ?? false
+
       this.geom = this.getGeometry()
 
       // Create a wrapper around the real showAppsIcon in order to add a popupMenu. Most of
@@ -373,6 +376,7 @@ export const Panel = GObject.registerClass(
       )
 
       this._bindSettingsChanges()
+      this._updateWindowDragGesture()
 
       this.panelStyle.enable(this)
 
@@ -413,6 +417,9 @@ export const Panel = GObject.registerClass(
     }
 
     disable() {
+      if (this._clickGesture)
+        this._clickGesture.set_enabled(this._clickGestureEnabled)
+
       this.panelStyle.disable()
 
       this._timeoutsHandler.destroy()
@@ -666,6 +673,11 @@ export const Panel = GObject.registerClass(
           () => this._setShowDesktopButtonStyle(),
         ],
         [
+          SETTINGS,
+          'changed::disable-panel-window-drag',
+          () => this._updateWindowDragGesture(),
+        ],
+        [
           DESKTOPSETTINGS,
           'changed::clock-format',
           () => {
@@ -684,6 +696,15 @@ export const Panel = GObject.registerClass(
           'changed::group-apps-label-max-width',
           () => this._resetGeometry(),
         ])
+      }
+    }
+
+    _updateWindowDragGesture() {
+      if (this._clickGesture) {
+        this._clickGesture.set_enabled(
+          this._clickGestureEnabled &&
+            !SETTINGS.get_boolean('disable-panel-window-drag'),
+        )
       }
     }
 
@@ -1254,6 +1275,9 @@ export const Panel = GObject.registerClass(
           return Clutter.EVENT_PROPAGATE
         }
       }
+
+      if (SETTINGS.get_boolean('disable-panel-window-drag'))
+        return Clutter.EVENT_PROPAGATE
 
       let params = this.geom.vertical
         ? [stageY, 'y', 'height']

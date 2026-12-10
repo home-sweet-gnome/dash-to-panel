@@ -235,6 +235,11 @@
       <summary>Panel menu buttons require click</summary>
       <description>Whether to activate the panel menu buttons on hover or on click</description>
     </key>
+    <key type="b" name="disable-panel-window-drag">
+      <default>false</default>
+      <summary>Ignore maximized windows on empty panel areas</summary>
+      <description>Whether to prevent empty panel clicks from activating or dragging maximized windows</description>
+    </key>
     <key type="b" name="stockgs-force-hotcorner">
       <default>false</default>
       <summary>Force hot corner</summary>
