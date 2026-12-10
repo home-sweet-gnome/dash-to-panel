@@ -54,7 +54,11 @@ export const DynamicTransparency = class {
   _bindSignals() {
     this._signalsHandler.add(
       [Utils.getStageTheme(), 'changed', () => this._updateAllAndSet()],
-      [Main.overview, ['showing', 'hiding'], () => this._updateAlphaAndSet()],
+      [
+        Main.overview,
+        ['showing', 'hiding'],
+        () => (this._updateAlphaAndSet(), this._updateGradientAndSet()),
+      ],
       [
         SETTINGS,
         ['changed::trans-use-custom-bg', 'changed::trans-bg-color'],
@@ -176,9 +180,10 @@ export const DynamicTransparency = class {
   }
 
   _updateAlpha(themeBackground) {
-    if (
+    if (Main.overview.visibleTarget) {
+      this.alpha = 0
+    } else if (
       this._windowOverlap &&
-      !Main.overview.visibleTarget &&
       SETTINGS.get_boolean('trans-use-dynamic-opacity')
     ) {
       this.alpha = SETTINGS.get_double('trans-dynamic-anim-target')
@@ -223,7 +228,7 @@ export const DynamicTransparency = class {
   _updateGradient() {
     this._gradientStyle = ''
 
-    if (SETTINGS.get_boolean('trans-use-custom-gradient')) {
+    if (!Main.overview.visibleTarget && SETTINGS.get_boolean('trans-use-custom-gradient')) {
       this._gradientStyle +=
         'background-gradient-direction: ' +
         (this._dtpPanel.geom.vertical ? 'horizontal;' : 'vertical;') +
