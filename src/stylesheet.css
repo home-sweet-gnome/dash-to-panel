@@ -52,10 +52,10 @@
 .dashtopanelMainPanel .dash-item-container .show-apps:hover {
 	background-color: rgba(238, 238, 238, 0.1);
 }
-.dashtopanelMainPanel .dash-item-container .show-apps .overview-icon {
+.dashtopanelMainPanel:overview .dash-item-container .show-apps .overview-icon {
 	color: #FFF;
 }
-.dashtopanelMainPanel .dash-item-container .show-apps:hover .overview-icon {
+.dashtopanelMainPanel:overview .dash-item-container .show-apps:hover .overview-icon {
 	background: none;
 }
 
