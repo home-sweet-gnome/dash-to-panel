@@ -56,6 +56,77 @@ import {
   WorkspacesView,
 } from 'resource:///org/gnome/shell/ui/workspacesView.js'
 
+// When the screen locks, GNOME Shell disables the extension and the stock top
+// panel comes back. If it is given its strut, mutter shrinks every maximized
+// window to make room for it, and on Wayland the windows are not grown back
+// on unlock. So while locked, the stock panel is shown without a strut, and
+// the struts of our own panels are held by invisible placeholders, keeping
+// the work area exactly as it was before locking.
+let lockStruts = null
+
+const removeLockStruts = (struts = lockStruts) => {
+  if (!struts || struts != lockStruts) return
+
+  struts.actors.forEach((a) => {
+    Main.layoutManager.removeChrome(a)
+    a.destroy()
+  })
+
+  Main.sessionMode.disconnect(struts.sessionId)
+
+  if (struts.timeoutId) GLib.source_remove(struts.timeoutId)
+
+  lockStruts = null
+}
+
+const addLockStruts = (panels) => {
+  removeLockStruts()
+
+  let struts = {
+    actors: panels
+      .filter((p) => Utils.getTrackedActorData(p.panelBox)?.affectsStruts)
+      .map((p) => {
+        let [x, y] = p.panelBox.get_transformed_position()
+        let [width, height] = p.panelBox.get_transformed_size()
+        let actor = new Clutter.Actor({
+          name: 'dashtopanelLockStrut',
+          x,
+          y,
+          width,
+          height,
+          visible: false,
+          reactive: false,
+        })
+
+        Utils.addChrome(actor, {
+          affectsStruts: true,
+          affectsInputRegion: false,
+        })
+
+        return actor
+      }),
+  }
+
+  // The placeholders are normally removed when the panels are recreated on
+  // unlock. In case the extension doesn't come back (turned off or failed
+  // while locked), drop them shortly after the session is unlocked.
+  struts.sessionId = Main.sessionMode.connect('updated', () => {
+    if (Main.sessionMode.isLocked || struts.timeoutId) return
+
+    struts.timeoutId = GLib.timeout_add_seconds(
+      GLib.PRIORITY_DEFAULT,
+      10,
+      () => {
+        struts.timeoutId = 0
+        removeLockStruts(struts)
+        return GLib.SOURCE_REMOVE
+      },
+    )
+  })
+
+  lockStruts = struts
+}
+
 export const PanelManager = class {
   constructor() {
     this.overview = new Overview.Overview(this)
@@ -109,6 +180,9 @@ export const PanelManager = class {
 
     global.dashToPanel.panels = this.allPanels
     global.dashToPanel.emit('panels-created')
+
+    // our panels now hold their own struts again
+    removeLockStruts()
 
     this._setDesktopIconsMargins()
 
@@ -317,6 +391,10 @@ export const PanelManager = class {
   }
 
   disable(reset) {
+    let isLocking = !reset && Main.sessionMode.isLocked
+
+    if (isLocking) addLockStruts(this.allPanels)
+
     this.primaryPanel && this.overview.disable()
     this.proximityManager.destroy()
 
@@ -360,7 +438,7 @@ export const PanelManager = class {
 
         p.clipContainer.remove_child(p.panelBox)
         Utils.addChrome(p.panelBox, {
-          affectsStruts: true,
+          affectsStruts: !isLocking,
           trackFullscreen: true,
         })
       }
