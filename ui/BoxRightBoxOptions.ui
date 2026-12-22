@@ -25,10 +25,25 @@
         <child>
           <object class="AdwActionRow">
             <property name="title" translatable="yes">Collapse system tray icons into overflow menu</property>
-            <property name="subtitle" translatable="yes">Show a toggle arrow in the right box to access hidden tray icons</property>
+            <property name="subtitle" translatable="yes">Move hidden tray icons out of the panel while keeping them accessible</property>
             <child>
               <object class="GtkSwitch" id="tray_overflow_enabled_switch">
                 <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwActionRow" id="tray_overflow_location_row">
+            <property name="title" translatable="yes">Hidden icons location</property>
+            <child>
+              <object class="GtkComboBoxText" id="tray_overflow_location_combo">
+                <property name="valign">center</property>
+                <items>
+                  <item id="QUICK_SETTINGS" translatable="yes">Quick Settings menu</item>
+                  <item id="PANEL_BUTTON" translatable="yes">Panel chevron button</item>
+                </items>
               </object>
             </child>
           </object>
@@ -69,7 +84,7 @@
         <property name="title" translatable="yes">System tray icons</property>
         <property name="description" translatable="yes">Choose which icons stay on the panel or move into the overflow menu</property>
         <child>
-          <object class="GtkScrolledWindow">
+          <object class="GtkScrolledWindow" id="tray_overflow_icons_scrolled">
             <property name="hscrollbar-policy">never</property>
             <property name="propagate-natural-height">True</property>
             <property name="max-content-height">280</property>

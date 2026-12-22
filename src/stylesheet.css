@@ -287,10 +287,15 @@
 .tray-overflow-item {
 	min-width: 36px;
 	min-height: 36px;
-	padding: 4px;
+	padding: 6px;
 	border-radius: 8px;
 	border: 1.5px solid transparent;
 	transition-duration: 100ms;
+}
+
+.tray-overflow-item .system-status-icon,
+.tray-overflow-item StIcon {
+	icon-size: 20px;
 }
 
 .tray-overflow-item:hover {
@@ -333,4 +338,27 @@
 
 .tray-overflow-action-icon {
 	icon-size: 14px;
+}
+
+.tray-overflow-qs-section {
+	border-top-width: 1px;
+	border-color: rgba(128, 128, 128, 0.25);
+	padding-top: 10px;
+	margin-top: 8px;
+	spacing: 6px;
+}
+
+.tray-overflow-qs-header {
+	spacing: 6px;
+	padding: 0 2px;
+}
+
+.tray-overflow-qs-item {
+	background-color: rgba(128, 128, 128, 0.14);
+	border-radius: 10px;
+	min-height: 38px;
+}
+
+.tray-overflow-qs-item:hover {
+	background-color: rgba(128, 128, 128, 0.26);
 }

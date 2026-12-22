@@ -38,6 +38,74 @@ const ARROW_ICONS = {
   [St.Side.RIGHT]: 'pan-start-symbolic',
 }
 
+function createTrayControlsBar(trayOverflow, styleClass) {
+  let bar = new St.BoxLayout({ style_class: styleClass })
+
+  let label = new St.Label({
+    style_class: 'tray-overflow-label',
+    x_expand: true,
+    y_align: Clutter.ActorAlign.CENTER,
+    text: _('System tray'),
+  })
+
+  let resetLabel = () => {
+    label.text = trayOverflow._editMode
+      ? _('Click icons to pin or hide')
+      : _('System tray')
+  }
+
+  let editButton = new St.Button({
+    style_class: 'tray-overflow-action-button button',
+    toggle_mode: true,
+    can_focus: true,
+    track_hover: true,
+    accessible_name: _('Pin or hide tray icons'),
+    child: new St.Icon({
+      icon_name: 'view-pin-symbolic',
+      style_class: 'tray-overflow-action-icon',
+    }),
+  })
+  editButton.connect('notify::checked', () =>
+    trayOverflow.setEditMode(editButton.checked),
+  )
+  editButton.connect('enter-event', () => {
+    label.text = _('Pin or hide tray icons')
+  })
+  editButton.connect('leave-event', resetLabel)
+
+  let settingsButton = new St.Button({
+    style_class: 'tray-overflow-action-button button',
+    can_focus: true,
+    track_hover: true,
+    accessible_name: _('Tray overflow settings'),
+    child: new St.Icon({
+      icon_name: 'emblem-system-symbolic',
+      style_class: 'tray-overflow-action-icon',
+    }),
+  })
+  settingsButton.connect('clicked', () => trayOverflow.openSettings())
+  settingsButton.connect('enter-event', () => {
+    label.text = _('Tray overflow settings')
+  })
+  settingsButton.connect('leave-event', resetLabel)
+
+  bar.add_child(label)
+  bar.add_child(editButton)
+  bar.add_child(settingsButton)
+
+  return {
+    bar,
+    label,
+    editButton,
+    settingsButton,
+    setText: (text) => {
+      if (text) label.text = text
+      else resetLabel()
+    },
+    resetText: resetLabel,
+  }
+}
+
 const TrayOverflowButton = GObject.registerClass(
   {},
   class TrayOverflowButton extends PanelMenu.Button {
@@ -76,58 +144,11 @@ const TrayOverflowButton = GObject.registerClass(
       this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem())
 
       let footerSection = new PopupMenu.PopupMenuSection()
-      let footerBox = new St.BoxLayout({
-        style_class: 'tray-overflow-footer',
-      })
-
-      this.footerLabel = new St.Label({
-        style_class: 'tray-overflow-label',
-        x_expand: true,
-        y_align: Clutter.ActorAlign.CENTER,
-        text: _('System tray'),
-      })
-
-      this.editButton = new St.Button({
-        style_class: 'tray-overflow-action-button button',
-        toggle_mode: true,
-        can_focus: true,
-        track_hover: true,
-        accessible_name: _('Pin or hide tray icons'),
-        child: new St.Icon({
-          icon_name: 'view-pin-symbolic',
-          style_class: 'tray-overflow-action-icon',
-        }),
-      })
-      this.editButton.connect('notify::checked', () =>
-        this._trayOverflow.setEditMode(this.editButton.checked),
+      this.controls = createTrayControlsBar(
+        this._trayOverflow,
+        'tray-overflow-footer',
       )
-      this.editButton.connect('enter-event', () =>
-        this.setFooterText(_('Pin or hide tray icons')),
-      )
-      this.editButton.connect('leave-event', () => this.resetFooterText())
-
-      this.settingsButton = new St.Button({
-        style_class: 'tray-overflow-action-button button',
-        can_focus: true,
-        track_hover: true,
-        accessible_name: _('Tray overflow settings'),
-        child: new St.Icon({
-          icon_name: 'emblem-system-symbolic',
-          style_class: 'tray-overflow-action-icon',
-        }),
-      })
-      this.settingsButton.connect('clicked', () =>
-        this._trayOverflow.openSettings(),
-      )
-      this.settingsButton.connect('enter-event', () =>
-        this.setFooterText(_('Tray overflow settings')),
-      )
-      this.settingsButton.connect('leave-event', () => this.resetFooterText())
-
-      footerBox.add_child(this.footerLabel)
-      footerBox.add_child(this.editButton)
-      footerBox.add_child(this.settingsButton)
-      footerSection.box.add_child(footerBox)
+      footerSection.box.add_child(this.controls.bar)
       this.menu.addMenuItem(footerSection)
     }
 
@@ -143,30 +164,18 @@ const TrayOverflowButton = GObject.registerClass(
         mode: Clutter.AnimationMode.EASE_OUT_QUAD,
       })
     }
-
-    setFooterText(text) {
-      this.footerLabel.text = text || this._getDefaultFooterText()
-    }
-
-    resetFooterText() {
-      this.footerLabel.text = this._getDefaultFooterText()
-    }
-
-    _getDefaultFooterText() {
-      return this._trayOverflow._editMode
-        ? _('Click icons to pin or hide')
-        : _('System tray')
-    }
   },
 )
 
 /**
- * Manages collapsible overflow for tray/status icons in a Panel's _rightBox.
+ * Manages collapsible overflow for tray/status icons in a Panel's _rightBox,
+ * supporting either embedding into Quick Settings or a panel chevron button.
  */
 export const TrayOverflow = class {
   constructor(panel) {
     this._panel = panel
     this._rightBox = panel._rightBox
+    this._quickSettings = panel.statusArea[Utils.getSystemMenuInfo().name]
     this._items = new Map()
     this._signalsHandler = new Utils.GlobalSignalsHandler()
     this._editMode = false
@@ -177,19 +186,21 @@ export const TrayOverflow = class {
     this._destroyed = false
 
     this._subMenuManager = new PopupMenu.PopupMenuManager(this._panel)
-    // Prevent hover-switching between hidden tray icons inside the overflow popup
+    // Prevent hover-switching between hidden tray icons inside the overflow container
     this._subMenuManager._changeMenu = () => {}
     this._subMenuManager._clickGesture.connect('recognize', () => {
       const event = this._subMenuManager._clickGesture.get_point_event(0)
       const targetActor = event ? global.stage.get_event_actor(event) : null
+      const { menu: parentMenu, actor: parentBtn } =
+        this._getActiveContainerMenu()
 
       if (
         targetActor &&
-        this._overflowButton?.menu.isOpen &&
-        !this._overflowButton.menu.actor.contains(targetActor) &&
-        !this._overflowButton.contains(targetActor)
+        parentMenu?.isOpen &&
+        !parentMenu.actor.contains(targetActor) &&
+        !parentBtn?.contains(targetActor)
       ) {
-        this._overflowButton.menu.close()
+        parentMenu.close()
       }
     })
 
@@ -205,6 +216,8 @@ export const TrayOverflow = class {
       this._panel.geom.position,
     )
 
+    this._initQuickSettingsSection()
+
     this._signalsHandler.add(
       [
         this._overflowButton.menu,
@@ -217,10 +230,20 @@ export const TrayOverflow = class {
         'child-removed',
         (_box, child) => this._onRightBoxChildRemoved(child),
       ],
+      [this._rightBox, 'destroy', () => this.destroy()],
+      [
+        this._overflowButton,
+        'destroy',
+        () => {
+          this._overflowButton = null
+          this.destroy()
+        },
+      ],
       [
         SETTINGS,
         [
           'changed::tray-overflow-enabled',
+          'changed::tray-overflow-location',
           'changed::tray-overflow-hide-by-default',
           'changed::tray-overflow-hidden-icons',
           'changed::tray-overflow-pinned-icons',
@@ -230,7 +253,69 @@ export const TrayOverflow = class {
       ],
     )
 
+    if (this._quickSettings?.menu) {
+      this._signalsHandler.add(
+        [
+          this._quickSettings.menu,
+          'open-state-changed',
+          (_menu, isOpen) => this._onQuickSettingsOpenStateChanged(isOpen),
+        ],
+        [
+          this._quickSettings,
+          'notify::visible',
+          () => this._scheduleSync(),
+        ],
+      )
+    }
+
     this._scheduleSync()
+  }
+
+  _initQuickSettingsSection() {
+    if (!this._quickSettings?.menu?.box) return
+
+    this._qsSection = Utils.createBoxLayout({
+      style_class: 'tray-overflow-qs-section',
+      vertical: true,
+      visible: false,
+    })
+
+    this._qsControls = createTrayControlsBar(this, 'tray-overflow-qs-header')
+    this._qsGridBox = Utils.createBoxLayout({
+      style_class: 'tray-overflow-grid',
+      vertical: true,
+    })
+
+    this._qsSection.add_child(this._qsControls.bar)
+    this._qsSection.add_child(this._qsGridBox)
+    this._quickSettings.menu.box.add_child(this._qsSection)
+  }
+
+  _isQuickSettingsMode() {
+    return (
+      SETTINGS.get_string('tray-overflow-location') === 'QUICK_SETTINGS' &&
+      Boolean(this._qsSection) &&
+      Boolean(this._quickSettings?.visible)
+    )
+  }
+
+  _getActiveContainerMenu() {
+    if (this._isQuickSettingsMode()) {
+      return {
+        menu: this._quickSettings?.menu,
+        actor: this._quickSettings,
+      }
+    }
+    return {
+      menu: this._overflowButton?.menu,
+      actor: this._overflowButton,
+    }
+  }
+
+  _getActiveControls() {
+    return this._isQuickSettingsMode()
+      ? this._qsControls
+      : this._overflowButton?.controls
   }
 
   updatePosition() {
@@ -242,10 +327,11 @@ export const TrayOverflow = class {
   }
 
   containsGrabActor(actor) {
-    if (!actor || !this._overflowButton) return false
+    if (!actor) return false
 
     return (
-      this._overflowButton.menu.actor.contains(actor) ||
+      Boolean(this._overflowButton?.menu.actor.contains(actor)) ||
+      Boolean(this._quickSettings?.menu?.actor.contains(actor)) ||
       Boolean(this._subMenuManager.activeMenu?.actor.contains(actor))
     )
   }
@@ -255,20 +341,32 @@ export const TrayOverflow = class {
     if (this._editMode === enabled) return
 
     this._editMode = enabled
-    if (this._overflowButton.editButton.checked !== enabled) {
-      this._overflowButton.editButton.checked = enabled
+    if (this._overflowButton?.controls.editButton.checked !== enabled) {
+      this._overflowButton.controls.editButton.checked = enabled
     }
-    this._overflowButton.resetFooterText()
+    if (this._qsControls && this._qsControls.editButton.checked !== enabled) {
+      this._qsControls.editButton.checked = enabled
+    }
+
+    this._overflowButton?.controls.resetText()
+    this._qsControls?.resetText()
     this._sync()
   }
 
   openSettings() {
-    this._overflowButton.menu.close({ animate: false })
+    if (this._quickSettings?.menu?.isOpen) {
+      this._quickSettings.menu.close({ animate: false })
+    }
+    if (this._overflowButton?.menu?.isOpen) {
+      this._overflowButton.menu.close({ animate: false })
+    }
+
     SETTINGS.set_string('target-prefs-page', 'position:rightBox')
     DTP_EXTENSION.openPreferences()
   }
 
   destroy() {
+    if (this._destroyed) return
     this._destroyed = true
 
     if (this._syncPendingId) {
@@ -292,25 +390,44 @@ export const TrayOverflow = class {
       this._subMenuManager.activeMenu.close({ animate: false })
     }
 
-    if (this._overflowButton.menu.isOpen) {
+    if (this._overflowButton?.menu?.isOpen) {
       this._overflowButton.menu.close({ animate: false })
     }
 
     for (let item of [...this._items.values()]) {
       if (item.inOverflow) {
-        this._moveToRightBox(item, true)
+        try {
+          this._moveToRightBox(item, true)
+        } catch {
+          // Ignore actors already disposed during shell shutdown
+        }
       }
       this._untrackItem(item)
     }
     this._items.clear()
 
-    this._panel.menuManager.removeMenu(this._overflowButton.menu)
-
-    if (this._overflowButton.container.get_parent() === this._rightBox) {
-      this._rightBox.remove_child(this._overflowButton.container)
+    if (this._qsSection) {
+      try {
+        let qsParent = this._qsSection.get_parent()
+        if (qsParent) qsParent.remove_child(this._qsSection)
+        this._qsSection.destroy()
+      } catch {
+        // Ignore already-disposed actors during shell shutdown
+      }
+      this._qsSection = null
+      this._qsGridBox = null
+      this._qsControls = null
     }
-    this._overflowButton.destroy()
-    this._overflowButton = null
+
+    if (this._overflowButton) {
+      this._panel.menuManager.removeMenu(this._overflowButton.menu)
+
+      if (this._overflowButton.container?.get_parent() === this._rightBox) {
+        this._rightBox.remove_child(this._overflowButton.container)
+      }
+      this._overflowButton.destroy()
+      this._overflowButton = null
+    }
   }
 
   _onOverflowMenuOpenStateChanged(isOpen) {
@@ -318,7 +435,7 @@ export const TrayOverflow = class {
     Main.messageTray.bannerBlocked = isOpen
 
     if (isOpen) {
-      this._overflowButton.resetFooterText()
+      this._overflowButton.controls.resetText()
       return
     }
 
@@ -328,6 +445,27 @@ export const TrayOverflow = class {
 
     if (this._editMode) {
       this.setEditMode(false)
+    }
+  }
+
+  _onQuickSettingsOpenStateChanged(isOpen) {
+    if (isOpen) {
+      this._qsControls?.resetText()
+      if (this._isQuickSettingsMode()) {
+        for (let item of this._items.values()) {
+          if (item.inOverflow) this._syncSubMenuAnchor(item)
+        }
+      }
+      return
+    }
+
+    if (this._isQuickSettingsMode()) {
+      if (this._subMenuManager.activeMenu) {
+        this._subMenuManager.activeMenu.close({ animate: false })
+      }
+      if (this._editMode) {
+        this.setEditMode(false)
+      }
     }
   }
 
@@ -355,7 +493,7 @@ export const TrayOverflow = class {
   }
 
   _sync() {
-    if (this._destroyed) return
+    if (this._destroyed || !this._rightBox || !this._overflowButton) return
 
     for (let child of this._rightBox.get_children()) {
       if (child._dtpTrayOverflowButton) continue
@@ -366,6 +504,7 @@ export const TrayOverflow = class {
     }
 
     let enabled = SETTINGS.get_boolean('tray-overflow-enabled')
+    let useQuickSettings = this._isQuickSettingsMode()
     let knownChanged = false
 
     for (let item of this._items.values()) {
@@ -394,7 +533,7 @@ export const TrayOverflow = class {
       this._scheduleKnownIconsSave()
     }
 
-    let visibleOverflowCount = this._rebuildGrid()
+    let visibleOverflowCount = this._rebuildGrid(useQuickSettings)
 
     if (
       this._overflowButton.container.get_parent() === this._rightBox &&
@@ -403,10 +542,16 @@ export const TrayOverflow = class {
       this._rightBox.set_child_at_index(this._overflowButton.container, 0)
     }
 
-    let showButton = enabled && (visibleOverflowCount > 0 || this._editMode)
-    this._overflowButton.container.visible = showButton
+    let hasOverflowContent = enabled && (visibleOverflowCount > 0 || this._editMode)
+    let showPanelButton = hasOverflowContent && !useQuickSettings
+    let showQsSection = hasOverflowContent && useQuickSettings
 
-    if (!showButton && this._overflowButton.menu.isOpen) {
+    this._overflowButton.container.visible = showPanelButton
+    if (this._qsSection) {
+      this._qsSection.visible = showQsSection
+    }
+
+    if (!showPanelButton && this._overflowButton.menu.isOpen) {
       this._overflowButton.menu.close({ animate: false })
     }
   }
@@ -684,10 +829,10 @@ export const TrayOverflow = class {
     })
 
     cell.connect('enter-event', () => {
-      this._overflowButton?.setFooterText(item.name)
+      this._getActiveControls()?.setText(item.name)
     })
     cell.connect('leave-event', () => {
-      this._overflowButton?.resetFooterText()
+      this._getActiveControls()?.resetText()
     })
     cell.connect('captured-event', (_actor, event) => {
       if (!this._editMode) return Clutter.EVENT_PROPAGATE
@@ -713,6 +858,35 @@ export const TrayOverflow = class {
     return cell
   }
 
+  _syncSubMenuAnchor(item) {
+    let { button } = item
+    if (!button?.menu?._boxPointer) return
+
+    if (this._isQuickSettingsMode() && this._qsSection) {
+      let [qsX] = this._quickSettings.get_transformed_position()
+      let [qsW] = this._quickSettings.get_transformed_size()
+      let mon = this._panel.monitor
+      let openLeft = qsX + qsW * 0.5 > mon.x + mon.width * 0.5
+
+      let arrowSide = openLeft ? St.Side.RIGHT : St.Side.LEFT
+      button.menu.sourceActor = this._qsSection
+      button.menu._boxPointer.sourceActor = this._qsSection
+      if (button.menu._boxPointer.updateArrowSide) {
+        button.menu._boxPointer.updateArrowSide(arrowSide)
+      } else {
+        button.menu._boxPointer._userArrowSide = arrowSide
+      }
+    } else {
+      button.menu.sourceActor = button
+      button.menu._boxPointer.sourceActor = button
+      if (button.menu._boxPointer.updateArrowSide) {
+        button.menu._boxPointer.updateArrowSide(this._panel.geom.position)
+      } else {
+        button.menu._boxPointer._userArrowSide = this._panel.geom.position
+      }
+    }
+  }
+
   _attachSubMenu(item) {
     let { button } = item
     if (!button?.menu) return
@@ -720,23 +894,24 @@ export const TrayOverflow = class {
     this._disconnectMenuSignals(item)
     this._panel.menuManager.removeMenu(button.menu)
     this._subMenuManager.addMenu(button.menu)
+    this._syncSubMenuAnchor(item)
 
     let id = button.menu.connect('open-state-changed', (_menu, isOpen) => {
       if (isOpen) {
-        button.menu._boxPointer.sourceActor = button
-        button.menu._boxPointer._userArrowSide = this._panel.geom.position
+        this._syncSubMenuAnchor(item)
         return
       }
 
       // If a menu item inside the tray icon's menu was clicked and closed the menu,
-      // dismiss the parent overflow popup on idle as well.
+      // dismiss the parent overflow container on idle as well.
       let event = Clutter.get_current_event()
       let target = event ? global.stage.get_event_actor(event) : null
+      let { menu: parentMenu } = this._getActiveContainerMenu()
       if (
         target &&
         button.menu.actor.contains(target) &&
         event.type() !== Clutter.EventType.KEY_PRESS &&
-        this._overflowButton?.menu.isOpen
+        parentMenu?.isOpen
       ) {
         if (this._closeOverflowTimerId) {
           GLib.source_remove(this._closeOverflowTimerId)
@@ -745,8 +920,9 @@ export const TrayOverflow = class {
           GLib.PRIORITY_DEFAULT_IDLE,
           () => {
             this._closeOverflowTimerId = 0
-            if (!this._destroyed && this._overflowButton?.menu.isOpen) {
-              this._overflowButton.menu.close()
+            let { menu: activeParent } = this._getActiveContainerMenu()
+            if (!this._destroyed && activeParent?.isOpen) {
+              activeParent.close()
             }
             return GLib.SOURCE_REMOVE
           },
@@ -761,6 +937,16 @@ export const TrayOverflow = class {
     this._disconnectMenuSignals(item)
 
     if (!button?.menu) return
+
+    button.menu.sourceActor = button
+    if (button.menu._boxPointer) {
+      button.menu._boxPointer.sourceActor = button
+      if (button.menu._boxPointer.updateArrowSide) {
+        button.menu._boxPointer.updateArrowSide(this._panel.geom.position)
+      } else {
+        button.menu._boxPointer._userArrowSide = this._panel.geom.position
+      }
+    }
 
     this._subMenuManager.removeMenu(button.menu)
     this._panel.menuManager.addMenu(button.menu)
@@ -777,8 +963,8 @@ export const TrayOverflow = class {
     item.menuSignals = []
   }
 
-  _rebuildGrid() {
-    let gridBox = this._overflowButton.gridBox
+  _clearGrid(gridBox) {
+    if (!gridBox) return
 
     for (let row of gridBox.get_children()) {
       for (let cell of row.get_children()) {
@@ -787,7 +973,15 @@ export const TrayOverflow = class {
       gridBox.remove_child(row)
       row.destroy()
     }
+  }
 
+  _rebuildGrid(useQuickSettings) {
+    this._clearGrid(this._overflowButton.gridBox)
+    this._clearGrid(this._qsGridBox)
+
+    let targetGrid = useQuickSettings
+      ? this._qsGridBox
+      : this._overflowButton.gridBox
     let columns = Math.max(1, SETTINGS.get_int('tray-overflow-columns'))
     let visibleCount = 0
     let currentRow = null
@@ -798,6 +992,13 @@ export const TrayOverflow = class {
 
       let isVisible = item.isVisible()
       item.cell.visible = isVisible
+      item.cell.x_expand = useQuickSettings
+
+      if (useQuickSettings) {
+        item.cell.add_style_class_name('tray-overflow-qs-item')
+      } else {
+        item.cell.remove_style_class_name('tray-overflow-qs-item')
+      }
 
       item.cell.remove_style_class_name('tray-overflow-item-pinned')
       item.cell.remove_style_class_name('tray-overflow-item-hidden')
@@ -813,7 +1014,7 @@ export const TrayOverflow = class {
 
       if (!currentRow || col >= columns) {
         currentRow = new St.BoxLayout({ style_class: 'tray-overflow-row' })
-        gridBox.add_child(currentRow)
+        targetGrid.add_child(currentRow)
         col = 0
       }
 

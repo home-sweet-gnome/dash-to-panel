@@ -237,7 +237,11 @@ const Preferences = class {
 
         if (targetPageName) {
           let [pageName, dialogName] = targetPageName.split(':')
-          window.set_visible_page_name(pageName)
+          let page = this._builder.get_object(pageName)
+
+          if (page) window.set_visible_page(page)
+          else window.set_visible_page_name(pageName)
+
           settings.set_string('target-prefs-page', '')
 
           if (dialogName == 'rightBox') this._showRightBoxOptions()
@@ -774,6 +778,10 @@ const Preferences = class {
           this._settings.get_default_value('tray-overflow-enabled'),
         )
         this._settings.set_value(
+          'tray-overflow-location',
+          this._settings.get_default_value('tray-overflow-location'),
+        )
+        this._settings.set_value(
           'tray-overflow-hide-by-default',
           this._settings.get_default_value('tray-overflow-hide-by-default'),
         )
@@ -809,6 +817,7 @@ const Preferences = class {
   _refreshRightBoxTrayIconsList() {
     let listBox = this._builder.get_object('tray_overflow_icons_listbox')
     let group = this._builder.get_object('tray_overflow_icons_group')
+    let scrolled = this._builder.get_object('tray_overflow_icons_scrolled')
 
     while (listBox.get_first_child()) {
       listBox.remove(listBox.get_first_child())
@@ -843,8 +852,11 @@ const Preferences = class {
         subtitle: _('Running tray icons will appear here automatically'),
       })
       listBox.append(emptyRow)
+      scrolled?.set_min_content_height(60)
       return
     }
+
+    scrolled?.set_min_content_height(Math.min(entries.length * 58, 260))
 
     let pinned = new Set(
       this._settings.get_strv('tray-overflow-pinned-icons'),
@@ -4080,6 +4092,13 @@ const Preferences = class {
     )
 
     this._settings.bind(
+      'tray-overflow-location',
+      this._builder.get_object('tray_overflow_location_combo'),
+      'active-id',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
       'tray-overflow-hide-by-default',
       this._builder.get_object('tray_overflow_hide_by_default_switch'),
       'active',
@@ -4087,6 +4106,7 @@ const Preferences = class {
     )
 
     ;[
+      'tray_overflow_location_row',
       'tray_overflow_hide_by_default_row',
       'tray_overflow_columns_row',
       'tray_overflow_icons_group',

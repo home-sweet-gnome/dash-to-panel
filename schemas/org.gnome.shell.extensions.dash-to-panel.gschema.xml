@@ -69,6 +69,10 @@
     <value value='1' nick='RIPPLE'/>
     <value value='2' nick='PLANK'/>
   </enum>
+  <enum id='org.gnome.shell.extensions.dash-to-panel.trayOverflowLocation'>
+    <value value='0' nick='QUICK_SETTINGS'/>
+    <value value='1' nick='PANEL_BUTTON'/>
+  </enum>
   <schema path="/org/gnome/shell/extensions/dash-to-panel/" id="org.gnome.shell.extensions.dash-to-panel">
     <key name="panel-position" enum="org.gnome.shell.extensions.dash-to-panel.position">
       <default>'BOTTOM'</default>
@@ -1431,6 +1435,11 @@
       <default>'{}'</default>
       <summary>Discovered system tray icons</summary>
       <description>JSON map of known tray icon IDs to their display metadata for preferences.</description>
+    </key>
+    <key name="tray-overflow-location" enum="org.gnome.shell.extensions.dash-to-panel.trayOverflowLocation">
+      <default>'QUICK_SETTINGS'</default>
+      <summary>System tray overflow location</summary>
+      <description>Display hidden system tray icons inside the Quick Settings menu or behind a panel chevron button.</description>
     </key>
     <key type="i" name="tray-overflow-columns">
       <range min="1" max="12"/>
