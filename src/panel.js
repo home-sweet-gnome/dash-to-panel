@@ -39,6 +39,7 @@ import * as TaskbarItemContainer from './taskbar.js'
 import * as Pos from './panelPositions.js'
 import * as PanelSettings from './panelSettings.js'
 import * as PanelStyle from './panelStyle.js'
+import * as TrayOverflow from './trayOverflow.js'
 
 import * as Config from 'resource:///org/gnome/shell/misc/config.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
@@ -375,6 +376,7 @@ export const Panel = GObject.registerClass(
       this._bindSettingsChanges()
 
       this.panelStyle.enable(this)
+      this.trayOverflow = new TrayOverflow.TrayOverflow(this)
 
       if (this.geom.vertical) {
         this._signalsHandler.add([
@@ -413,6 +415,11 @@ export const Panel = GObject.registerClass(
     }
 
     disable() {
+      if (this.trayOverflow) {
+        this.trayOverflow.destroy()
+        this.trayOverflow = null
+      }
+
       this.panelStyle.disable()
 
       this._timeoutsHandler.destroy()
@@ -1199,6 +1206,8 @@ export const Panel = GObject.registerClass(
       })
 
       this._setPanelClip()
+
+      if (this.trayOverflow) this.trayOverflow.updatePosition()
 
       Main.layoutManager._updateHotCorners()
       Main.layoutManager._updatePanelBarrier(this)

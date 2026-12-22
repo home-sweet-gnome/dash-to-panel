@@ -60,6 +60,7 @@ export const anchorToPosition = {
 export const optionDialogFunctions = {}
 
 optionDialogFunctions[SHOW_APPS_BTN] = '_showShowAppsButtonOptions'
+optionDialogFunctions[RIGHT_BOX] = '_showRightBoxOptions'
 optionDialogFunctions[DESKTOP_BTN] = '_showDesktopButtonOptions'
 
 export function checkIfCentered(position) {

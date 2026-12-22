@@ -69,6 +69,10 @@
     <value value='1' nick='RIPPLE'/>
     <value value='2' nick='PLANK'/>
   </enum>
+  <enum id='org.gnome.shell.extensions.dash-to-panel.trayOverflowLocation'>
+    <value value='0' nick='QUICK_SETTINGS'/>
+    <value value='1' nick='PANEL_BUTTON'/>
+  </enum>
   <schema path="/org/gnome/shell/extensions/dash-to-panel/" id="org.gnome.shell.extensions.dash-to-panel">
     <key name="panel-position" enum="org.gnome.shell.extensions.dash-to-panel.position">
       <default>'BOTTOM'</default>
@@ -1406,6 +1410,42 @@
     <key type="i" name="extension-version">
       <default>65</default>
       <summary>Installed extension version</summary>
+    </key>
+    <key type="b" name="tray-overflow-enabled">
+      <default>false</default>
+      <summary>Collapse system tray icons into an overflow menu</summary>
+      <description>Move hidden system tray icons from the right box into a collapsible popup menu.</description>
+    </key>
+    <key type="b" name="tray-overflow-hide-by-default">
+      <default>true</default>
+      <summary>Hide unpinned tray icons automatically</summary>
+      <description>When true, all tray icons are placed in the overflow menu unless pinned. When false, only explicitly hidden icons are placed in the overflow menu.</description>
+    </key>
+    <key type="as" name="tray-overflow-hidden-icons">
+      <default>[]</default>
+      <summary>Hidden system tray icon IDs</summary>
+      <description>Tray icon IDs to hide in the overflow menu when hide-by-default is disabled.</description>
+    </key>
+    <key type="as" name="tray-overflow-pinned-icons">
+      <default>[]</default>
+      <summary>Pinned system tray icon IDs</summary>
+      <description>Tray icon IDs to keep visible on the panel when hide-by-default is enabled.</description>
+    </key>
+    <key type="s" name="tray-overflow-known-icons">
+      <default>'{}'</default>
+      <summary>Discovered system tray icons</summary>
+      <description>JSON map of known tray icon IDs to their display metadata for preferences.</description>
+    </key>
+    <key name="tray-overflow-location" enum="org.gnome.shell.extensions.dash-to-panel.trayOverflowLocation">
+      <default>'QUICK_SETTINGS'</default>
+      <summary>System tray overflow location</summary>
+      <description>Display hidden system tray icons inside the Quick Settings menu or behind a panel chevron button.</description>
+    </key>
+    <key type="i" name="tray-overflow-columns">
+      <range min="1" max="12"/>
+      <default>4</default>
+      <summary>Tray overflow popup grid columns</summary>
+      <description>Number of icon columns per row in the system tray overflow popup.</description>
     </key>
   </schema>
 </schemalist>

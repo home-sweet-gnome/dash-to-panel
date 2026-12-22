@@ -728,25 +728,28 @@ export const PanelManager = class {
 
   _adjustPanelMenuButton(button, monitor, arrowSide) {
     if (button) {
-      button.menu._boxPointer._dtpSourceActor =
-        button.menu._boxPointer.sourceActor
+      if (!button.menu._boxPointer._dtpInPanel) {
+        button.menu._boxPointer._dtpSourceActor =
+          button.menu._boxPointer.sourceActor
+        button.menu._boxPointer._dtpInPanel = 1
+
+        if (!button.menu._boxPointer.vfunc_get_preferred_height) {
+          button.menu._boxPointer._dtpGetPreferredHeightId =
+            button.menu._boxPointer._container.connect(
+              'get-preferred-height',
+              (actor, forWidth, alloc) => {
+                this._getBoxPointerPreferredHeight(
+                  button.menu._boxPointer,
+                  alloc,
+                  monitor,
+                )
+              },
+            )
+        }
+      }
+
       button.menu._boxPointer.sourceActor = button
       button.menu._boxPointer._userArrowSide = arrowSide
-      button.menu._boxPointer._dtpInPanel = 1
-
-      if (!button.menu._boxPointer.vfunc_get_preferred_height) {
-        button.menu._boxPointer._dtpGetPreferredHeightId =
-          button.menu._boxPointer._container.connect(
-            'get-preferred-height',
-            (actor, forWidth, alloc) => {
-              this._getBoxPointerPreferredHeight(
-                button.menu._boxPointer,
-                alloc,
-                monitor,
-              )
-            },
-          )
-      }
     }
   }
 

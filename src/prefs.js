@@ -174,6 +174,7 @@ const Preferences = class {
     this._builder.add_from_file(
       this._path + '/ui/BoxShowApplicationsOptions.ui',
     )
+    this._builder.add_from_file(this._path + '/ui/BoxRightBoxOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxWindowPreviewOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxGroupAppsOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxMiddleClickOptions.ui')
@@ -235,8 +236,15 @@ const Preferences = class {
         let targetPageName = settings.get_string('target-prefs-page')
 
         if (targetPageName) {
-          window.set_visible_page_name(targetPageName)
+          let [pageName, dialogName] = targetPageName.split(':')
+          let page = this._builder.get_object(pageName)
+
+          if (page) window.set_visible_page(page)
+          else window.set_visible_page_name(pageName)
+
           settings.set_string('target-prefs-page', '')
+
+          if (dialogName == 'rightBox') this._showRightBoxOptions()
         }
       }
 
@@ -755,6 +763,175 @@ const Preferences = class {
 
     dialog.show()
     dialog.set_default_size(1, 1)
+  }
+
+  _showRightBoxOptions() {
+    if (this._rightBoxDialogOpen) return
+
+    let box = this._builder.get_object('box_rightbox_options')
+    let dialog = this._createPreferencesDialog(
+      _('Right box options'),
+      box,
+      () => {
+        this._settings.set_value(
+          'tray-overflow-enabled',
+          this._settings.get_default_value('tray-overflow-enabled'),
+        )
+        this._settings.set_value(
+          'tray-overflow-location',
+          this._settings.get_default_value('tray-overflow-location'),
+        )
+        this._settings.set_value(
+          'tray-overflow-hide-by-default',
+          this._settings.get_default_value('tray-overflow-hide-by-default'),
+        )
+        this._settings.set_value(
+          'tray-overflow-hidden-icons',
+          this._settings.get_default_value('tray-overflow-hidden-icons'),
+        )
+        this._settings.set_value(
+          'tray-overflow-pinned-icons',
+          this._settings.get_default_value('tray-overflow-pinned-icons'),
+        )
+        this._settings.set_value(
+          'tray-overflow-columns',
+          this._settings.get_default_value('tray-overflow-columns'),
+        )
+        this._builder
+          .get_object('tray_overflow_columns_spinbutton')
+          .set_value(this._settings.get_int('tray-overflow-columns'))
+      },
+    )
+
+    this._rightBoxDialogOpen = true
+    dialog.connect('destroy', () => {
+      this._rightBoxDialogOpen = false
+    })
+
+    this._refreshRightBoxTrayIconsList()
+
+    dialog.show()
+    dialog.set_default_size(1, 1)
+  }
+
+  _refreshRightBoxTrayIconsList() {
+    let listBox = this._builder.get_object('tray_overflow_icons_listbox')
+    let group = this._builder.get_object('tray_overflow_icons_group')
+    let scrolled = this._builder.get_object('tray_overflow_icons_scrolled')
+
+    while (listBox.get_first_child()) {
+      listBox.remove(listBox.get_first_child())
+    }
+
+    let hideByDefault = this._settings.get_boolean(
+      'tray-overflow-hide-by-default',
+    )
+    group.set_description(
+      hideByDefault
+        ? _(
+            'Turn on to pin an icon to the panel; off moves it into the overflow menu',
+          )
+        : _('Turn on to hide an icon inside the overflow menu'),
+    )
+
+    let known = {}
+    try {
+      known =
+        JSON.parse(this._settings.get_string('tray-overflow-known-icons')) || {}
+    } catch {
+      known = {}
+    }
+
+    let entries = Object.entries(known).sort(([, a], [, b]) =>
+      (a?.name || '').localeCompare(b?.name || ''),
+    )
+
+    if (!entries.length) {
+      let emptyRow = new Adw.ActionRow({
+        title: _('No system tray icons detected yet'),
+        subtitle: _('Running tray icons will appear here automatically'),
+      })
+      listBox.append(emptyRow)
+      scrolled?.set_min_content_height(60)
+      return
+    }
+
+    scrolled?.set_min_content_height(Math.min(entries.length * 58, 260))
+
+    let pinned = new Set(
+      this._settings.get_strv('tray-overflow-pinned-icons'),
+    )
+    let hidden = new Set(
+      this._settings.get_strv('tray-overflow-hidden-icons'),
+    )
+
+    entries.forEach(([id, info]) => {
+      let row = new Adw.ActionRow({
+        title: info?.name || id,
+        subtitle: id,
+      })
+
+      let icon = new Gtk.Image({
+        icon_name: info?.iconName || 'application-x-executable-symbolic',
+        pixel_size: 16,
+      })
+      row.add_prefix(icon)
+
+      let toggle = new Gtk.Switch({
+        valign: Gtk.Align.CENTER,
+        active: hideByDefault ? pinned.has(id) : hidden.has(id),
+        tooltip_text: hideByDefault
+          ? _('Pin icon to panel')
+          : _('Hide icon in overflow menu'),
+      })
+
+      toggle.connect('notify::active', () => {
+        let key = hideByDefault
+          ? 'tray-overflow-pinned-icons'
+          : 'tray-overflow-hidden-icons'
+        let list = this._settings.get_strv(key)
+        let idx = list.indexOf(id)
+        let active = toggle.get_active()
+
+        if (active && idx < 0) list.push(id)
+        else if (!active && idx >= 0) list.splice(idx, 1)
+        else return
+
+        this._updatingRightBoxIconsList = true
+        try {
+          this._settings.set_strv(key, list)
+        } finally {
+          this._updatingRightBoxIconsList = false
+        }
+      })
+
+      let removeBtn = new Gtk.Button({
+        valign: Gtk.Align.CENTER,
+        tooltip_text: _('Remove from list'),
+        child: new Gtk.Image({ icon_name: 'user-trash-symbolic' }),
+      })
+      removeBtn.get_style_context().add_class('flat')
+      removeBtn.get_style_context().add_class('circular')
+      removeBtn.connect('clicked', () => {
+        delete known[id]
+        this._settings.set_string(
+          'tray-overflow-known-icons',
+          JSON.stringify(known),
+        )
+        let nextPinned = this._settings
+          .get_strv('tray-overflow-pinned-icons')
+          .filter((item) => item !== id)
+        let nextHidden = this._settings
+          .get_strv('tray-overflow-hidden-icons')
+          .filter((item) => item !== id)
+        this._settings.set_strv('tray-overflow-pinned-icons', nextPinned)
+        this._settings.set_strv('tray-overflow-hidden-icons', nextHidden)
+      })
+
+      row.add_suffix(toggle)
+      row.add_suffix(removeBtn)
+      listBox.append(row)
+    })
   }
 
   _setMonitorsInfo() {
@@ -3906,6 +4083,61 @@ const Preferences = class {
           },
         )
       })
+
+    this._settings.bind(
+      'tray-overflow-enabled',
+      this._builder.get_object('tray_overflow_enabled_switch'),
+      'active',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
+      'tray-overflow-location',
+      this._builder.get_object('tray_overflow_location_combo'),
+      'active-id',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
+      'tray-overflow-hide-by-default',
+      this._builder.get_object('tray_overflow_hide_by_default_switch'),
+      'active',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    ;[
+      'tray_overflow_location_row',
+      'tray_overflow_hide_by_default_row',
+      'tray_overflow_columns_row',
+      'tray_overflow_icons_group',
+    ].forEach((widgetId) =>
+      this._settings.bind(
+        'tray-overflow-enabled',
+        this._builder.get_object(widgetId),
+        'sensitive',
+        Gio.SettingsBindFlags.DEFAULT,
+      ),
+    )
+
+    let trayColumnsSpin = this._builder.get_object(
+      'tray_overflow_columns_spinbutton',
+    )
+    trayColumnsSpin.set_value(this._settings.get_int('tray-overflow-columns'))
+    trayColumnsSpin.connect('value-changed', (widget) => {
+      this._settings.set_int('tray-overflow-columns', widget.get_value())
+    })
+
+    ;[
+      'changed::tray-overflow-known-icons',
+      'changed::tray-overflow-hide-by-default',
+      'changed::tray-overflow-hidden-icons',
+      'changed::tray-overflow-pinned-icons',
+    ].forEach((sig) =>
+      this._settings.connect(sig, () => {
+        if (this._rightBoxDialogOpen && !this._updatingRightBoxIconsList)
+          this._refreshRightBoxTrayIconsList()
+      }),
+    )
 
     this._builder
       .get_object('zorin_os_logo')
