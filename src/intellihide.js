@@ -505,6 +505,7 @@ export const Intellihide = class {
         this._dtpPanel.statusArea.quickSettings?.menu.actor.contains(
           sourceActor,
         ) ||
+        this._dtpPanel.trayOverflow?.containsGrabActor(sourceActor) ||
         this._dtpPanel.panel.contains(sourceActor))
 
     if (isGrab)

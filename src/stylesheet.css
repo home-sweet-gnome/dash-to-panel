@@ -270,3 +270,67 @@
 #uiGroup.br20 .dashtopanelPanel.dock .showdesktop-button-vertical {
 	border-radius: 0 0 20px 20px !important;
 }
+
+.tray-overflow-menu .popup-menu-content {
+	padding: 8px;
+}
+
+.tray-overflow-grid {
+	spacing: 4px;
+	padding: 2px;
+}
+
+.tray-overflow-row {
+	spacing: 4px;
+}
+
+.tray-overflow-item {
+	min-width: 36px;
+	min-height: 36px;
+	padding: 4px;
+	border-radius: 8px;
+	border: 1.5px solid transparent;
+	transition-duration: 100ms;
+}
+
+.tray-overflow-item:hover {
+	background-color: rgba(128, 128, 128, 0.22);
+}
+
+.tray-overflow-item-pinned {
+	background-color: rgba(53, 132, 228, 0.24);
+	border-color: rgba(53, 132, 228, 0.85);
+}
+
+.tray-overflow-item-pinned:hover {
+	background-color: rgba(53, 132, 228, 0.36);
+}
+
+.tray-overflow-item-hidden {
+	border-color: rgba(128, 128, 128, 0.35);
+	opacity: 0.75;
+}
+
+.tray-overflow-item-hidden:hover {
+	opacity: 1;
+}
+
+.tray-overflow-footer {
+	spacing: 6px;
+	padding: 2px 4px 0 4px;
+}
+
+.tray-overflow-label {
+	font-size: 0.85em;
+	opacity: 0.8;
+	padding-right: 8px;
+}
+
+.tray-overflow-action-button {
+	padding: 5px;
+	border-radius: 6px;
+}
+
+.tray-overflow-action-icon {
+	icon-size: 14px;
+}

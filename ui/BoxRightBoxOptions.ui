@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.6"/>
+
+  <object class="GtkAdjustment" id="tray_overflow_columns_adjustment">
+    <property name="lower">1</property>
+    <property name="upper">12</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">2</property>
+  </object>
+
+  <object class="GtkBox" id="box_rightbox_options">
+    <property name="orientation">vertical</property>
+    <property name="width-request">600</property>
+    <property name="spacing">24</property>
+    <property name="margin-top">32</property>
+    <property name="margin-bottom">32</property>
+    <property name="margin-start">32</property>
+    <property name="margin-end">32</property>
+
+    <child>
+      <object class="AdwPreferencesGroup">
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Collapse system tray icons into overflow menu</property>
+            <property name="subtitle" translatable="yes">Show a toggle arrow in the right box to access hidden tray icons</property>
+            <child>
+              <object class="GtkSwitch" id="tray_overflow_enabled_switch">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwActionRow" id="tray_overflow_hide_by_default_row">
+            <property name="title" translatable="yes">Hide unpinned icons automatically</property>
+            <property name="subtitle" translatable="yes">Collapse all tray icons unless pinned; disable to hide only selected icons</property>
+            <child>
+              <object class="GtkSwitch" id="tray_overflow_hide_by_default_switch">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwActionRow" id="tray_overflow_columns_row">
+            <property name="title" translatable="yes">Overflow popup columns</property>
+            <child>
+              <object class="GtkSpinButton" id="tray_overflow_columns_spinbutton">
+                <property name="valign">center</property>
+                <property name="width_chars">3</property>
+                <property name="adjustment">tray_overflow_columns_adjustment</property>
+                <property name="numeric">True</property>
+                <property name="value">4</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwPreferencesGroup" id="tray_overflow_icons_group">
+        <property name="title" translatable="yes">System tray icons</property>
+        <property name="description" translatable="yes">Choose which icons stay on the panel or move into the overflow menu</property>
+        <child>
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">True</property>
+            <property name="max-content-height">280</property>
+            <child>
+              <object class="GtkListBox" id="tray_overflow_icons_listbox">
+                <property name="selection-mode">none</property>
+                <style>
+                  <class name="boxed-list"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+
+  </object>
+</interface>
