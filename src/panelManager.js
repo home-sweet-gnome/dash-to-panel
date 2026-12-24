@@ -268,7 +268,11 @@ export const PanelManager = class {
       ],
       [
         SETTINGS,
-        'changed::panel-sizes',
+        [
+          'changed::panel-sizes',
+          'changed::panel-rows',
+          'changed::taskbar-rows-extra-size',
+        ],
         () => {
           GLib.idle_add(GLib.PRIORITY_LOW, () => {
             this._setDesktopIconsMargins()

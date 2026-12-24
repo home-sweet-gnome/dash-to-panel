@@ -43,6 +43,7 @@ const DEFAULT_PANEL_SIZES = [128, 96, 64, 48, 32, 22]
 const DEFAULT_FONT_SIZES = [96, 64, 48, 32, 24, 16, 0]
 const DEFAULT_MARGIN_SIZES = [32, 24, 16, 12, 8, 4, 0]
 const DEFAULT_PADDING_SIZES = [32, 24, 16, 12, 8, 4, 0, -1]
+const PANEL_ROWS = [4, 3, 2, 1]
 // Minimum length could be 0, but a higher value may help prevent confusion about where the panel went.
 const LENGTH_MARKS = [100, 90, 80, 70, 60, 50, 40, 30, 20]
 const MAX_WINDOW_INDICATOR = 4
@@ -174,6 +175,7 @@ const Preferences = class {
     this._builder.add_from_file(
       this._path + '/ui/BoxShowApplicationsOptions.ui',
     )
+    this._builder.add_from_file(this._path + '/ui/BoxTaskbarOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxWindowPreviewOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxGroupAppsOptions.ui')
     this._builder.add_from_file(this._path + '/ui/BoxMiddleClickOptions.ui')
@@ -383,6 +385,9 @@ const Preferences = class {
     const panel_size_scale = this._builder.get_object('panel_size_scale')
     const size = PanelSettings.getPanelSize(this._settings, monitorIndex)
     panel_size_scale.set_value(size)
+
+    const rows = PanelSettings.getPanelRows(this._settings, monitorIndex)
+    this._builder.get_object('panel_rows_scale').set_value(rows)
 
     const panel_length_scale = this._builder.get_object('panel_length_scale')
     const dynamicLengthButton = this._builder.get_object(
@@ -677,6 +682,25 @@ const Preferences = class {
     })
 
     handleIconChange(this._settings.get_string('show-apps-icon-file'))
+
+    dialog.show()
+    dialog.set_default_size(1, 1)
+  }
+
+  _showTaskbarOptions() {
+    let box = this._builder.get_object('box_taskbar_options')
+
+    let dialog = this._createPreferencesDialog(
+      _('Taskbar options'),
+      box,
+      () => {
+        // restore default settings
+        this._builder.get_object('panel_rows_scale').set_value(1)
+        this._settings.reset('taskbar-rows-extra-size')
+        this._settings.reset('taskbar-rows-app-width')
+        this._settings.reset('taskbar-rows-total-width')
+      },
+    )
 
     dialog.show()
     dialog.set_default_size(1, 1)
@@ -3324,7 +3348,40 @@ const Preferences = class {
         dialog.set_default_size(480, 1)
       })
 
+    this._settings.bind(
+      'taskbar-rows-extra-size',
+      this._builder.get_object('taskbar_rows_extra_size_spinbutton'),
+      'value',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
+      'taskbar-rows-app-width',
+      this._builder.get_object('taskbar_rows_app_width_spinbutton'),
+      'value',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
+    this._settings.bind(
+      'taskbar-rows-total-width',
+      this._builder.get_object('taskbar_rows_total_width_spinbutton'),
+      'value',
+      Gio.SettingsBindFlags.DEFAULT,
+    )
+
     // Fine-tune panel
+
+    let setMonitorsValue = (setter) => (value) => {
+      const monitorSync = this._settings.get_boolean(
+        'panel-element-positions-monitors-sync',
+      )
+      const monitorsToSetFor = monitorSync
+        ? Object.keys(this.monitors)
+        : [this._currentMonitorIndex]
+      monitorsToSetFor.forEach((monitorIndex) => {
+        setter(this._settings, monitorIndex, value)
+      })
+    }
 
     let scaleInfos = [
       {
@@ -3333,17 +3390,16 @@ const Preferences = class {
         range: DEFAULT_PANEL_SIZES,
         getValue: () =>
           PanelSettings.getPanelSize(this._settings, this._currentMonitorIndex),
-        setValue: (value) => {
-          const monitorSync = this._settings.get_boolean(
-            'panel-element-positions-monitors-sync',
-          )
-          const monitorsToSetFor = monitorSync
-            ? Object.keys(this.monitors)
-            : [this._currentMonitorIndex]
-          monitorsToSetFor.forEach((monitorIndex) => {
-            PanelSettings.setPanelSize(this._settings, monitorIndex, value)
-          })
-        },
+        setValue: setMonitorsValue(PanelSettings.setPanelSize),
+      },
+      {
+        objectName: 'panel_rows_scale',
+        valueName: '',
+        range: PANEL_ROWS,
+        unit: '',
+        getValue: () =>
+          PanelSettings.getPanelRows(this._settings, this._currentMonitorIndex),
+        setValue: setMonitorsValue(PanelSettings.setPanelRows),
       },
       panelLengthScale,
       {
@@ -3463,7 +3519,7 @@ const Preferences = class {
       if (!scaleInfo.manualConnect) connectValueChanged(scaleObj, scaleInfo)
 
       scaleObj.set_format_value_func((scale, value) => {
-        return `${value * (factor || 1)} ${scaleInfo.unit || 'px'}`
+        return `${value * (factor || 1)} ${scaleInfo.unit ?? 'px'}`
       })
 
       // Corrent for rtl languages

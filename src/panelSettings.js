@@ -19,6 +19,8 @@ import Gio from 'gi://Gio'
 
 import * as Pos from './panelPositions.js'
 
+export const MAX_PANEL_ROWS = 4
+
 const displayConfigWrapper = Gio.DBusProxy.makeProxyWrapper(
   `<node>
     <interface name="org.gnome.Mutter.DisplayConfig">
@@ -139,6 +141,20 @@ export function setPanelSize(settings, monitorIndex, value) {
   }
 
   setMonitorSetting(settings, 'panel-sizes', monitorIndex, value)
+}
+
+/** Returns number of taskbar rows (columns if vertical) on a specific monitor. */
+export function getPanelRows(settings, monitorIndex) {
+  return getMonitorSetting(settings, 'panel-rows', monitorIndex, 1)
+}
+
+export function setPanelRows(settings, monitorIndex, value) {
+  if (!(Number.isInteger(value) && value <= MAX_PANEL_ROWS && value >= 1)) {
+    console.log('Not setting invalid panel rows: ' + value)
+    return
+  }
+
+  setMonitorSetting(settings, 'panel-rows', monitorIndex, value)
 }
 
 /**
