@@ -1254,6 +1254,7 @@ export const Panel = GObject.registerClass(
 
     _setPanelPosition() {
       this.set_size(this.geom.w, this.geom.h)
+      this.panelBox.queue_relayout()
       this.clipContainer.set_position(this.geom.x, this.geom.y)
 
       this._setVertical(this.panel, this.geom.vertical)
