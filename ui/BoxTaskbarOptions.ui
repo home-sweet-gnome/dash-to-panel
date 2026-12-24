@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+
+  <object class="GtkAdjustment" id="panel_rows_adjustment">
+    <property name="page_increment">1</property>
+    <property name="step_increment">1</property>
+    <property name="upper">1</property>
+  </object>
+
+  <object class="GtkAdjustment" id="taskbar_rows_extra_size_adjustment">
+    <property name="upper">100</property>
+    <property name="step_increment">5</property>
+    <property name="page_increment">25</property>
+  </object>
+
+  <object class="GtkAdjustment" id="taskbar_rows_app_width_adjustment">
+    <property name="upper">1000</property>
+    <property name="step_increment">10</property>
+    <property name="page_increment">100</property>
+  </object>
+
+  <object class="GtkAdjustment" id="taskbar_rows_total_width_adjustment">
+    <property name="upper">20000</property>
+    <property name="step_increment">100</property>
+    <property name="page_increment">1000</property>
+  </object>
+
+  <object class="GtkBox" id="box_taskbar_options">
+    <property name="orientation">vertical</property>
+    <property name="width-request">600</property>
+    <property name="spacing">24</property>
+    <property name="margin-top">32</property>
+    <property name="margin-bottom">32</property>
+    <property name="margin-start">32</property>
+    <property name="margin-end">32</property>
+
+    <child>
+      <object class="AdwPreferencesGroup">
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Taskbar rows</property>
+            <property name="subtitle" translatable="yes">Columns if the panel is vertical (default is 1)</property>
+            <child>
+              <object class="GtkScale" id="panel_rows_scale">
+                <property name="width-request">300</property>
+                <property name="adjustment">panel_rows_adjustment</property>
+                <property name="round-digits">0</property>
+                <property name="digits">0</property>
+                <property name="draw-value">True</property>
+                <property name="value-pos">right</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Extra panel thickness (%) per additional row</property>
+            <property name="subtitle" translatable="yes">0 shrinks the rows to fit, 100 keeps their size</property>
+            <child>
+              <object class="GtkSpinButton" id="taskbar_rows_extra_size_spinbutton">
+                <property name="valign">center</property>
+                <property name="width_chars">5</property>
+                <property name="adjustment">taskbar_rows_extra_size_adjustment</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="description" translatable="yes">Automatic taskbar rows on horizontal panels (0 to disable)</property>
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Minimum width (px) of the applications</property>
+            <property name="subtitle" translatable="yes">Add a row when the applications don't fit at this width</property>
+            <child>
+              <object class="GtkSpinButton" id="taskbar_rows_app_width_spinbutton">
+                <property name="valign">center</property>
+                <property name="width_chars">5</property>
+                <property name="adjustment">taskbar_rows_app_width_adjustment</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwActionRow">
+            <property name="title" translatable="yes">Desired total width (px) of the taskbar</property>
+            <property name="subtitle" translatable="yes">Add rows until their combined width reaches this value</property>
+            <child>
+              <object class="GtkSpinButton" id="taskbar_rows_total_width_spinbutton">
+                <property name="valign">center</property>
+                <property name="width_chars">5</property>
+                <property name="adjustment">taskbar_rows_total_width_adjustment</property>
+                <property name="numeric">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </object>
+
+</interface>

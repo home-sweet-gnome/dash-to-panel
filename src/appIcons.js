@@ -204,7 +204,7 @@ export const TaskbarAppIcon = GObject.registerClass(
       this.set_child(this._container)
 
       if (panel.geom.vertical) {
-        this.set_width(panel.geom.innerSize)
+        this.set_width(panel.geom.rowSize)
       }
 
       // Monitor windows-changes instead of app state.
@@ -865,6 +865,12 @@ export const TaskbarAppIcon = GObject.registerClass(
         `padding: ${vertical ? margin : 0}px ${vertical ? 0 : margin}px;`,
       )
       this._iconContainer.set_style('padding: ' + padding + 'px;')
+    }
+
+    updateSize() {
+      this._setAppIconPadding()
+      this._updateNumberOverlay()
+      this._settingsChangeRefresh()
     }
 
     _setAppIconStyle() {
@@ -1691,7 +1697,8 @@ export const TaskbarAppIcon = GObject.registerClass(
       // pixels, so make sure to consider the scale.
       // Set the font size to something smaller than the whole icon so it is
       // still visible. The border radius is large to make the shape circular
-      let panelSize = this.dtpPanel.geom.iconSize
+      let { iconSize, rowSize } = this.dtpPanel.geom
+      let panelSize = Math.min(iconSize, rowSize)
       let minFontSize = panelSize >= 32 ? 12 : 10
       let fontSize = Math.round(
         Math.max(minFontSize, 0.3 * panelSize) / Utils.getScaleFactor(),
@@ -1895,9 +1902,10 @@ export function cssHexTocssRgba(cssHex, opacity) {
   return 'rgba(' + [r, g, b].join(',') + ',' + opacity + ')'
 }
 
-export function getIconPadding(dtpPanel) {
-  let panelSize = dtpPanel.geom.innerSize
-  let padding = SETTINGS.get_int('appicon-padding')
+export function getIconPadding(dtpPanel, panelSize = dtpPanel.geom.rowSize) {
+  // the padding shrinks along with the taskbar rows
+  let ratio = Math.min(1, panelSize / dtpPanel.geom.iconSize)
+  let padding = Math.round(SETTINGS.get_int('appicon-padding') * ratio)
   let availSize = panelSize - Taskbar.MIN_ICON_SIZE - (panelSize % 2)
 
   if (padding * 2 > availSize) {
@@ -2018,7 +2026,7 @@ export function ItemShowLabel() {
 
   // From TaskbarItemContainer
   if (this._getIconAnimationOffset)
-    labelOffset += this._getIconAnimationOffset()
+    labelOffset += this._getIconAnimationOffset() + this._getRowOffset()
 
   let xOffset = Math.floor((itemWidth - labelWidth) / 2)
   let x = stageX + xOffset
@@ -2179,9 +2187,10 @@ export const ShowAppsIconWrapper = class extends EventEmitter {
   }
 
   setShowAppsPadding() {
-    let padding = getIconPadding(this.realShowAppsIcon._dtpPanel)
+    let dtpPanel = this.realShowAppsIcon._dtpPanel
+    let padding = getIconPadding(dtpPanel, dtpPanel.geom.iconSize)
     let sidePadding = SETTINGS.get_int('show-apps-icon-side-padding')
-    let isVertical = this.realShowAppsIcon._dtpPanel.geom.vertical
+    let isVertical = dtpPanel.geom.vertical
 
     this.actor.set_style(
       'padding:' +

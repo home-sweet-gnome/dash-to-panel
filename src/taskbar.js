@@ -215,6 +215,185 @@ export const TaskbarActor = GObject.registerClass(
   },
 )
 
+/**
+ * Extend BoxLayout
+ *
+ * - wrap the items that don't fit onto the next row, up to the number of rows
+ *   set for the panel. If the panel is vertical, the "rows" are columns.
+ */
+const TaskbarLayout = GObject.registerClass(
+  {},
+  class TaskbarLayout extends Clutter.BoxLayout {
+    _init(dtpPanel) {
+      super._init({
+        orientation:
+          Clutter.Orientation[dtpPanel.getOrientation().toUpperCase()],
+      })
+
+      this._dtpPanel = dtpPanel
+    }
+
+    vfunc_get_preferred_width(container, forHeight) {
+      return this._getPreferredSize(
+        container,
+        super.vfunc_get_preferred_width(container, forHeight),
+        this._dtpPanel.geom.vertical,
+      )
+    }
+
+    vfunc_get_preferred_height(container, forWidth) {
+      return this._getPreferredSize(
+        container,
+        super.vfunc_get_preferred_height(container, forWidth),
+        !this._dtpPanel.geom.vertical,
+      )
+    }
+
+    vfunc_allocate(container, box) {
+      let { fixedCoord, geom, varCoord } = this._dtpPanel
+      let { rows: maxRows, rowSize, vertical } = geom
+
+      if (maxRows == 1) {
+        super.vfunc_allocate(container, box)
+        return
+      }
+
+      let isRtl =
+        !vertical && container.get_text_direction() == Clutter.TextDirection.RTL
+      let length = box[varCoord.c2] - box[varCoord.c1]
+      // when the panel can't be divided evenly, keep the rows against the edge
+      // of the screen so that they are reachable from there
+      let rowsStart =
+        geom.position == St.Side.BOTTOM || geom.position == St.Side.RIGHT
+          ? geom.innerSize - rowSize * maxRows
+          : 0
+      let items = this._getItems(container)
+      let rows = this._wrap(items, length, 'natSize')
+
+      // not enough space for the natural sizes, spread the shrunken items evenly
+      if (rows.length > maxRows)
+        rows = this._wrap(items, this._getMinLength(items), 'minSize')
+
+      rows.forEach((row, i) => {
+        let minLength = getLength(row, 'minSize')
+        let extraLength = getLength(row, 'natSize') - minLength
+        let extraRatio = extraLength
+          ? Math.clamp((length - minLength) / extraLength, 0, 1)
+          : 0
+        let position = 0
+
+        row.forEach(({ actor, minSize, natSize }) => {
+          let childBox = new Clutter.ActorBox()
+          let start = position
+          let end = (position += minSize + (natSize - minSize) * extraRatio)
+
+          if (isRtl) [start, end] = [length - end, length - start]
+
+          childBox[varCoord.c1] = box[varCoord.c1] + Math.round(start)
+          childBox[varCoord.c2] = box[varCoord.c1] + Math.round(end)
+          childBox[fixedCoord.c1] = box[fixedCoord.c1] + rowsStart + rowSize * i
+          childBox[fixedCoord.c2] = childBox[fixedCoord.c1] + rowSize
+
+          actor.allocate(childBox)
+        })
+      })
+    }
+
+    // Get the number of rows needed to fit the items in the given length, without
+    // shrinking the ones having a window title below minAppSize
+    getNeededRows(container, length, minAppSize) {
+      let { geom, taskbar } = this._dtpPanel
+      let items = this._getItems(container)
+      let rows = 1
+
+      for (; rows < PanelSettings.MAX_PANEL_ROWS; rows++) {
+        // the icons can shrink when adding rows, so use the size that the items
+        // would have with this number of rows
+        let sizeDiff =
+          this._dtpPanel.getRowSize(geom.iconSize, rows) - geom.rowSize
+        let resizedItems = items.map(({ actor, minSize, natSize }) => {
+          let size = natSize + sizeDiff
+
+          if (!actor.child?._delegate?.window) return { size }
+
+          // the titles have a fixed width until the taskbar is full
+          let minTitledSize = taskbar.fullScrollView
+            ? Math.max(minAppSize, minSize + sizeDiff)
+            : minAppSize
+
+          return { size: Math.min(minTitledSize, size) }
+        })
+
+        if (this._wrap(resizedItems, length, 'size').length <= rows) break
+      }
+
+      return rows
+    }
+
+    _getPreferredSize(container, [minSize, natSize], isThickness) {
+      let { rows, innerSize } = this._dtpPanel.geom
+
+      if (rows == 1) return [minSize, natSize]
+
+      // don't use the size of the items, the window titles can be thicker than a row
+      if (isThickness) return [innerSize, innerSize]
+
+      // the first row is filled before using the others, so the natural length
+      // is the same as with a single row
+      return [this._getMinLength(this._getItems(container)), natSize]
+    }
+
+    _getItems(container) {
+      return container
+        .get_children()
+        .filter((actor) => actor.visible)
+        .map((actor) => {
+          let [minSize, natSize] = actor[this._dtpPanel.sizeFunc](-1)
+
+          return { actor, minSize, natSize }
+        })
+    }
+
+    _wrap(items, length, sizeProp) {
+      let rows = []
+      let rowLength = 0
+
+      items.forEach((item) => {
+        // tolerate a pixel, as the panel rounds the allocation of its elements
+        if (!rows.length || rowLength + item[sizeProp] > length + 1) {
+          rows.push([])
+          rowLength = 0
+        }
+
+        rows.at(-1).push(item)
+        rowLength += item[sizeProp]
+      })
+
+      return rows
+    }
+
+    // Get the shortest length allowing the items to fit in the available rows
+    _getMinLength(items) {
+      let { rows: maxRows } = this._dtpPanel.geom
+      let length = Math.max(
+        getLength(items, 'minSize') / maxRows,
+        ...items.map((item) => item.minSize),
+      )
+      let rows
+
+      while ((rows = this._wrap(items, length, 'minSize')).length > maxRows)
+        // smallest increase that pulls an item up to the previous row
+        length = Math.min(
+          ...rows
+            .slice(1)
+            .map((row, i) => getLength([...rows[i], row[0]], 'minSize')),
+        )
+
+      return length
+    }
+  },
+)
+
 /* This class is a fork of the upstream dash class (ui.dash.js)
  *
  * Summary of changes:
@@ -248,8 +427,8 @@ export const Taskbar = class extends EventEmitter {
 
     let isVertical = panel.geom.vertical
 
-    this._box = Utils.createBoxLayout({
-      vertical: isVertical,
+    this._box = new St.Viewport({
+      layout_manager: new TaskbarLayout(panel),
       clip_to_allocation: false,
       x_align: Clutter.ActorAlign.START,
       y_align: Clutter.ActorAlign.START,
@@ -479,10 +658,19 @@ export const Taskbar = class extends EventEmitter {
       let [x, y] = item.get_transformed_position()
       let [width, height] = item.get_transformed_size()
       let [centerX, centerY] = [x + width / 2, y + height / 2]
+      let isPointerRow = vertical
+        ? pointerX >= x && pointerX < x + width
+        : pointerY >= y && pointerY < y + height
       let size = vertical ? height : width
       let difference = vertical ? pointerY - centerY : pointerX - centerX
       let distance = Math.abs(difference)
       let maxDistance = (iconAnimationSettings.extent / 2) * size
+
+      if (!isPointerRow) {
+        item.raise(0)
+        item.stretch(0)
+        return
+      }
 
       if (type == 'PLANK') {
         // Make the position stable for items that are far from the pointer.
@@ -687,6 +875,20 @@ export const Taskbar = class extends EventEmitter {
               appFavorites.isFavorite(appIcon.app.get_id())),
         )
         .forEach((fav) => fav._container[cssFuncName]('favorite'))
+  }
+
+  // Get the number of rows needed by the settings adding rows automatically
+  getNeededRows(length) {
+    let scaleFactor = Utils.getScaleFactor()
+    let appWidth = SETTINGS.get_int('taskbar-rows-app-width') * scaleFactor
+    let totalWidth = SETTINGS.get_int('taskbar-rows-total-width') * scaleFactor
+
+    return Math.max(
+      Math.ceil(totalWidth / Math.max(length, 1)),
+      appWidth
+        ? this._box.layout_manager.getNeededRows(this._box, length, appWidth)
+        : 1,
+    )
   }
 
   handleIsolatedWorkspaceSwitch() {
@@ -928,21 +1130,26 @@ export const Taskbar = class extends EventEmitter {
     }
   }
 
-  _adjustIconSize() {
-    let panelSize = this.dtpPanel.geom.iconSize / Utils.getScaleFactor()
-    let availSize = panelSize - SETTINGS.get_int('appicon-padding') * 2
-    let minIconSize = MIN_ICON_SIZE + (panelSize % 2)
+  _getIconSize(thickness) {
+    let panelSize = thickness / Utils.getScaleFactor()
+    let padding = AppIcons.getIconPadding(this.dtpPanel, thickness)
+
+    return Math.max(panelSize - padding * 2, MIN_ICON_SIZE + (panelSize % 2))
+  }
+
+  _adjustIconSize(skipAnimation) {
+    let { iconSize, rowSize } = this.dtpPanel.geom
+    let availSize = this._getIconSize(Math.min(iconSize, rowSize))
+
+    // not part of the taskbar rows, so it always uses the panel thickness
+    this._showAppsIcon.icon.setIconSize(this._getIconSize(iconSize))
 
     if (availSize == this.iconSize) return
-
-    if (availSize < minIconSize) {
-      availSize = minIconSize
-    }
 
     // For the icon size, we only consider children which are "proper"
     // icons and which are not animating out (which means they will be
     // destroyed at the end of the animation)
-    let iconChildren = this._getTaskbarIcons().concat([this._showAppsIcon])
+    let iconChildren = this._getTaskbarIcons()
     let scale = this.iconSize / availSize
 
     this.iconSize = availSize
@@ -957,7 +1164,12 @@ export const Taskbar = class extends EventEmitter {
       // Don't animate the icon size change when the overview
       // is transitioning, or when initially filling
       // the taskbar
-      if (Main.overview.animationInProgress || !this._shownInitially) continue
+      if (
+        skipAnimation ||
+        Main.overview.animationInProgress ||
+        !this._shownInitially
+      )
+        continue
 
       let [targetWidth, targetHeight] = icon.icon.get_size()
 
@@ -1195,6 +1407,14 @@ export const Taskbar = class extends EventEmitter {
     }
   }
 
+  // Resize the existing icons after a change of the number of rows. This isn't
+  // animated because the needed rows are calculated from the size of the icons.
+  resizeAppIcons() {
+    this._adjustIconSize(true)
+    this._getAppIcons().forEach((appIcon) => appIcon.updateSize())
+    this.previewMenu._updateClip()
+  }
+
   _updateHotkeysNumberOverlay() {
     let counter = 0
 
@@ -1265,17 +1485,22 @@ export const Taskbar = class extends EventEmitter {
 
     let sizeProp = isVertical ? 'height' : 'width'
     let posProp = isVertical ? 'y' : 'x'
-    let pos = isVertical ? y : x
+    let rowProp = isVertical ? 'x' : 'y'
+    let rowPos = isVertical ? x : y
+    let pos =
+      (isVertical ? y : x) +
+      this._scrollView[(isVertical ? 'v' : 'h') + 'adjustment'].value
 
     let currentAppIcons = this._getAppIcons()
     let sourceIndex = currentAppIcons.indexOf(source)
-    let hoveredIndex = Utils.findIndex(
-      currentAppIcons,
-      (appIcon) =>
-        pos >= appIcon._dashItemContainer[posProp] &&
-        pos <=
-          appIcon._dashItemContainer[posProp] +
-            appIcon._dashItemContainer[sizeProp],
+    let isRtl =
+      !isVertical && this._box.get_text_direction() == Clutter.TextDirection.RTL
+    // Use the last icon starting before the pointer, so that the empty space
+    // at the end of a row is handled as being part of its last icon
+    let hoveredIndex = currentAppIcons.findLastIndex(
+      ({ _dashItemContainer: item }) =>
+        rowPos >= item[rowProp] &&
+        (isRtl ? pos <= item[posProp] + item[sizeProp] : pos >= item[posProp]),
     )
 
     if (!this._dragInfo) {
@@ -1308,21 +1533,22 @@ export const Taskbar = class extends EventEmitter {
             nextIcon.app == currentAppIcons[hoveredIndex].app)
         )
       ) {
+        let hoveredRowPos =
+          currentAppIcons[hoveredIndex]._dashItemContainer[rowProp]
+
         this._box.set_child_at_index(source._dashItemContainer, hoveredIndex)
 
-        // Ensure the next and previous icon are visible when moving the icon
-        // (I assume there's room for both of them)
-        if (hoveredIndex > 1)
-          Utils.ensureActorVisibleInScrollView(
-            this._scrollView,
-            this._box.get_children()[hoveredIndex - 1],
-            this._scrollView._dtpFadeSize,
-          )
-        if (hoveredIndex < this._box.get_children().length - 1)
-          Utils.ensureActorVisibleInScrollView(
-            this._scrollView,
-            this._box.get_children()[hoveredIndex + 1],
-            this._scrollView._dtpFadeSize,
+        // Ensure the next and previous icon of the row are visible when moving
+        // the icon (I assume there's room for both of them)
+        let items = this._box.get_children()
+        ;[items[hoveredIndex - 1], items[hoveredIndex + 1]]
+          .filter((item) => item?.[rowProp] == hoveredRowPos)
+          .forEach((item) =>
+            Utils.ensureActorVisibleInScrollView(
+              this._scrollView,
+              item,
+              this._scrollView._dtpFadeSize,
+            ),
           )
       }
     }
@@ -1584,8 +1810,20 @@ export const TaskbarItemContainer = GObject.registerClass(
 
       let travel = iconAnimationSettings.travel
       let zoom = iconAnimationSettings.zoom
+      return this._dtpPanel.geom.rowSize * Math.max(0, travel + (zoom - 1) / 2)
+    }
+
+    // For ItemShowLabel, the size of the rows between this item and the edge
+    // of the taskbar where the label is shown
+    _getRowOffset() {
+      let { position, vertical } = this._dtpPanel.geom
+      let { c1, c2 } = this._dtpPanel.fixedCoord
+
+      if (position == St.Side.BOTTOM || position == St.Side.RIGHT)
+        return this.allocation[c1]
+
       return (
-        this._dtpPanel.geom.innerSize * Math.max(0, travel + (zoom - 1) / 2)
+        this.get_parent()[vertical ? 'width' : 'height'] - this.allocation[c2]
       )
     }
 
@@ -1785,6 +2023,10 @@ const DragPlaceholderItem = GObject.registerClass(
     }
   },
 )
+
+function getLength(items, sizeProp) {
+  return items.reduce((length, item) => length + item[sizeProp], 0)
+}
 
 export function getAppStableSequence(app, monitor) {
   let windows = AppIcons.getInterestingWindows(app, monitor)

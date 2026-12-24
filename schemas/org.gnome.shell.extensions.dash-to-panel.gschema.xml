@@ -105,6 +105,27 @@
       <summary>Panel sizes</summary>
       <description>Sizes of panels, in pixels.</description>
     </key>
+    <key type="s" name="panel-rows">
+      <default>'{}'</default>
+      <summary>Taskbar rows</summary>
+      <description>Number of taskbar rows per panel, or columns if the panel is vertical (JSON).</description>
+    </key>
+    <key type="i" name="taskbar-rows-extra-size">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Panel thickness added by each additional taskbar row</summary>
+      <description>Percentage of the panel thickness. With 0, the panel keeps its thickness and the rows shrink to fit. With 100, the rows keep the thickness of a single row.</description>
+    </key>
+    <key type="i" name="taskbar-rows-app-width">
+      <default>0</default>
+      <summary>Minimum application width before adding a taskbar row</summary>
+      <description>On horizontal panels, add taskbar rows when the applications don't fit or have to be narrower than this width, in pixels. Set to 0 to disable.</description>
+    </key>
+    <key type="i" name="taskbar-rows-total-width">
+      <default>0</default>
+      <summary>Desired total width of the taskbar rows</summary>
+      <description>On horizontal panels, add taskbar rows until their combined width reaches this value, in pixels. Set to 0 to disable.</description>
+    </key>
     <key type="i" name="panel-size">
       <default>48</default>
       <summary>Panel size (Deprecated)</summary>

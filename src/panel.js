@@ -108,6 +108,7 @@ export const Panel = GObject.registerClass(
       this._sessionStyle = null
       this._unmappedButtons = []
       this._elementGroups = []
+      this._neededRows = 1
 
       let systemMenuInfo = Utils.getSystemMenuInfo()
 
@@ -370,6 +371,7 @@ export const Panel = GObject.registerClass(
         ],
         [this.panel, 'scroll-event', this._onPanelMouseScroll.bind(this)],
         [Main.layoutManager, 'startup-complete', () => this._resetGeometry()],
+        [this.taskbar, 'end-drag', () => this.queue_relayout()],
       )
 
       this._bindSettingsChanges()
@@ -421,6 +423,11 @@ export const Panel = GObject.registerClass(
       if (this._waitResetGeomId) {
         GLib.source_remove(this._waitResetGeomId)
         this._waitResetGeomId = 0
+      }
+
+      if (this._updateRowsId) {
+        GLib.source_remove(this._updateRowsId)
+        this._updateRowsId = 0
       }
 
       this.panel.remove_child(this.taskbar.actor)
@@ -642,12 +649,22 @@ export const Panel = GObject.registerClass(
             'changed::panel-side-padding',
             'changed::panel-top-bottom-padding',
             'changed::panel-sizes',
+            'changed::panel-rows',
+            'changed::taskbar-rows-extra-size',
             'changed::group-apps',
           ],
           (settings, settingChanged) => {
             PanelSettings.clearCache(settingChanged)
             this._resetGeometry()
           },
+        ],
+        [
+          SETTINGS,
+          [
+            'changed::taskbar-rows-app-width',
+            'changed::taskbar-rows-total-width',
+          ],
+          () => this.queue_relayout(),
         ],
         [
           SETTINGS,
@@ -741,12 +758,15 @@ export const Panel = GObject.registerClass(
       this.panelBox[isShown ? 'show' : 'hide']()
     }
 
-    _resetGeometry() {
+    _resetGeometry(keepAppIcons) {
       this._setPanelBoxStyle()
       this.geom = this.getGeometry()
       this._maybeSetDockCss()
       this._setPanelPosition()
-      this.taskbar.resetAppIcons(true)
+
+      if (keepAppIcons) this.taskbar.resizeAppIcons()
+      else this.taskbar.resetAppIcons(true)
+
       this.dynamicTransparency.updateExternalStyle()
 
       if (this.intellihide?.enabled) this.intellihide.reset()
@@ -757,6 +777,41 @@ export const Panel = GObject.registerClass(
         )
         this._refreshVerticalAlloc()
       }
+    }
+
+    // Add or remove rows according to the space available for the taskbar. This
+    // is called while allocating, so wait before modifying the panel geometry.
+    _queueUpdateRows(taskbarLength) {
+      this._taskbarLength = taskbarLength
+
+      if (this.geom.vertical || this._updateRowsId) return
+
+      this._updateRowsId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+        this._updateRowsId = 0
+
+        // don't move the icons under the pointer, this is called again on drag end
+        if (this.taskbar._dragMonitor) return GLib.SOURCE_REMOVE
+
+        this._neededRows = this.taskbar.getNeededRows(this._taskbarLength)
+
+        if (this.getGeometry().rows != this.geom.rows) {
+          this._resetGeometry(true)
+          this.panelManager._setDesktopIconsMargins()
+        }
+
+        return GLib.SOURCE_REMOVE
+      })
+    }
+
+    // Get the thickness of each taskbar row, given the thickness of a single one
+    getRowSize(singleRowSize, rows) {
+      if (rows == 1) return singleRowSize
+
+      let scaleFactor = Utils.getScaleFactor()
+      let extraRatio = SETTINGS.get_int('taskbar-rows-extra-size') * 0.01
+      let totalSize = singleRowSize * (1 + extraRatio * (rows - 1))
+
+      return Math.floor(totalSize / rows / scaleFactor) * scaleFactor
     }
 
     getGeometry() {
@@ -789,9 +844,15 @@ export const Panel = GObject.registerClass(
       let varPadding = 0
       let topOffset = 0
       let iconSize = 0
+      let rowSize = 0
       let innerSize = 0
       let outerSize = 0
       let panelSize = PanelSettings.getPanelSize(SETTINGS, this.monitor.index)
+      let rows = Math.clamp(
+        this._neededRows,
+        PanelSettings.getPanelRows(SETTINGS, this.monitor.index),
+        PanelSettings.MAX_PANEL_ROWS,
+      )
 
       if (vertical && panelSize - sidePadding * 2 < MIN_PANEL_SIZE)
         sidePadding = (panelSize - MIN_PANEL_SIZE) * 0.5
@@ -799,6 +860,21 @@ export const Panel = GObject.registerClass(
         topBottomPadding = (panelSize - MIN_PANEL_SIZE) * 0.5
 
       iconSize = innerSize = outerSize = panelSize * scaleFactor
+      fixedPadding = (vertical ? sidePadding : topBottomPadding) * scaleFactor
+      varPadding = (vertical ? topBottomPadding : sidePadding) * scaleFactor
+
+      if (vertical && !SETTINGS.get_boolean('group-apps')) {
+        // add window title width and side padding of _dtpIconContainer when vertical
+        innerSize = outerSize +=
+          SETTINGS.get_int('group-apps-label-max-width') +
+          (AppIcons.DEFAULT_PADDING_SIZE * 2) / scaleFactor
+      }
+
+      rowSize = this.getRowSize(innerSize - fixedPadding * 2, rows)
+      innerSize = outerSize = Math.max(
+        innerSize,
+        rowSize * rows + fixedPadding * 2,
+      )
 
       if (
         SETTINGS.get_boolean('stockgs-keep-top-panel') &&
@@ -809,13 +885,6 @@ export const Panel = GObject.registerClass(
       }
 
       if (vertical) {
-        if (!SETTINGS.get_boolean('group-apps')) {
-          // add window title width and side padding of _dtpIconContainer when vertical
-          innerSize = outerSize +=
-            SETTINGS.get_int('group-apps-label-max-width') +
-            (AppIcons.DEFAULT_PADDING_SIZE * 2) / scaleFactor
-        }
-
         this.sizeFunc = 'get_preferred_height'
         this.fixedCoord = { c1: 'x1', c2: 'x2' }
         this.varCoord = { c1: 'y1', c2: 'y2' }
@@ -823,8 +892,6 @@ export const Panel = GObject.registerClass(
         w = innerSize
         h = this.monitor.height * length - topBottomMargins - gsTopPanelHeight
         dockMode = !!dynamic || topBottomMargins > 0 || h < this.monitor.height
-        fixedPadding = sidePadding * scaleFactor
-        varPadding = topBottomPadding * scaleFactor
         outerSize += sideMargins
       } else {
         this.sizeFunc = 'get_preferred_width'
@@ -834,8 +901,6 @@ export const Panel = GObject.registerClass(
         w = this.monitor.width * length - sideMargins
         h = innerSize
         dockMode = !!dynamic || sideMargins > 0 || w < this.monitor.width
-        fixedPadding = topBottomPadding * scaleFactor
-        varPadding = sidePadding * scaleFactor
         outerSize += topBottomMargins - topOffset
       }
 
@@ -875,6 +940,8 @@ export const Panel = GObject.registerClass(
         w,
         h,
         iconSize, // selected panel thickness in settings
+        rows, // number of taskbar rows, or columns if vertical
+        rowSize, // thickness of a single taskbar row
         innerSize, // excludes padding and margins
         outerSize, // includes padding and margins
         fixedPadding,
@@ -923,6 +990,8 @@ export const Panel = GObject.registerClass(
       let varSize = box[this.varCoord.c2] - box[this.varCoord.c1]
       let fixedSize = box[this.fixedCoord.c2] - box[this.fixedCoord.c1]
       let panelAlloc = new Clutter.ActorBox()
+      let unusedSize = 0
+      let taskbarLength = Infinity
       let assignGroupSize = (group, update) => {
         group.size = 0
         group.tlOffset = 0
@@ -1002,12 +1071,16 @@ export const Panel = GObject.registerClass(
             availableSize -= tlSize + brSize
           }
 
-          if (availableSize < group.size) {
-            expandable.natSize -=
-              (group.size - availableSize) *
-              (group.isCentered && !Pos.checkIfCentered(expandable.position)
-                ? 0.5
-                : 1)
+          let extraSize =
+            (availableSize - group.size) *
+            (group.isCentered && !Pos.checkIfCentered(expandable.position)
+              ? 0.5
+              : 1)
+
+          taskbarLength = expandable.natSize + extraSize + unusedSize
+
+          if (extraSize < 0) {
+            expandable.natSize += extraSize
             assignGroupSize(group, true)
           }
         }
@@ -1070,6 +1143,7 @@ export const Panel = GObject.registerClass(
         box[this.varCoord.c2] = br
 
         panelAlloc[this.varCoord.c2] = Math.min(groupSize, br - tl)
+        unusedSize = varSize - panelAlloc[this.varCoord.c2]
       }
 
       this.set_allocation(box)
@@ -1124,6 +1198,8 @@ export const Panel = GObject.registerClass(
           }
         }
       }
+
+      this._queueUpdateRows(taskbarLength)
     }
 
     _setPanelBoxStyle(disable) {
@@ -1178,6 +1254,7 @@ export const Panel = GObject.registerClass(
 
     _setPanelPosition() {
       this.set_size(this.geom.w, this.geom.h)
+      this.panelBox.queue_relayout()
       this.clipContainer.set_position(this.geom.x, this.geom.y)
 
       this._setVertical(this.panel, this.geom.vertical)
@@ -1229,11 +1306,13 @@ export const Panel = GObject.registerClass(
 
       if (
         button == 3 &&
-        global.stage.get_actor_at_pos(
-          Clutter.PickMode.REACTIVE,
-          stageX,
-          stageY,
-        ) == this.panel
+        [this.panel, this.taskbar._scrollView].includes(
+          global.stage.get_actor_at_pos(
+            Clutter.PickMode.REACTIVE,
+            stageX,
+            stageY,
+          ),
+        )
       ) {
         //right click on an empty part of the panel, temporarily borrow and display the showapps context menu
         Main.layoutManager.setDummyCursorGeometry(stageX, stageY, 0, 0)
