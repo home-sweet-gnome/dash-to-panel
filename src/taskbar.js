@@ -1265,7 +1265,9 @@ export const Taskbar = class extends EventEmitter {
 
     let sizeProp = isVertical ? 'height' : 'width'
     let posProp = isVertical ? 'y' : 'x'
-    let pos = isVertical ? y : x
+    let pos =
+      (isVertical ? y : x) +
+      this._scrollView[(isVertical ? 'v' : 'h') + 'adjustment'].value
 
     let currentAppIcons = this._getAppIcons()
     let sourceIndex = currentAppIcons.indexOf(source)
