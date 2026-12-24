@@ -1305,11 +1305,13 @@ export const Panel = GObject.registerClass(
 
       if (
         button == 3 &&
-        global.stage.get_actor_at_pos(
-          Clutter.PickMode.REACTIVE,
-          stageX,
-          stageY,
-        ) == this.panel
+        [this.panel, this.taskbar._scrollView].includes(
+          global.stage.get_actor_at_pos(
+            Clutter.PickMode.REACTIVE,
+            stageX,
+            stageY,
+          ),
+        )
       ) {
         //right click on an empty part of the panel, temporarily borrow and display the showapps context menu
         Main.layoutManager.setDummyCursorGeometry(stageX, stageY, 0, 0)
