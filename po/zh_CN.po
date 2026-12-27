@@ -85,15 +85,15 @@ msgstr "系统菜单"
 
 #: prefs.js:418
 msgid "Left box"
-msgstr "Left box"
+msgstr "左侧区域"
 
 #: prefs.js:419
 msgid "Center box"
-msgstr "Center box"
+msgstr "中间区域"
 
 #: prefs.js:420
 msgid "Right box"
-msgstr "Right box"
+msgstr "右侧区域"
 
 #: prefs.js:421
 msgid "Desktop button"
@@ -167,7 +167,7 @@ msgstr "%d ms"
 #: prefs.js:666
 #, javascript-format
 msgid "%d °"
-msgstr ""
+msgstr "%d °"
 
 #: prefs.js:671 prefs.js:676
 #, javascript-format
@@ -183,7 +183,7 @@ msgstr "%.1f"
 #, javascript-format
 msgid "%d icon"
 msgid_plural "%d icons"
-msgstr[0] "%d icon"
+msgstr[0] "%d 个图标"
 
 #: prefs.js:782
 msgid "Running Indicator Options"
@@ -345,27 +345,27 @@ msgstr "木板"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:5
 msgid "Duration"
-msgstr "Duration"
+msgstr "持续时间"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:6
 msgid "Rotation"
-msgstr "Rotation"
+msgstr "旋转"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:7
 msgid "Travel"
-msgstr "Travel"
+msgstr "移动距离"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:8
 msgid "Zoom"
-msgstr "Zoom"
+msgstr "缩放"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:9
 msgid "Convexity"
-msgstr "Convexity"
+msgstr "凸度"
 
 #: ui/BoxAnimateAppIconHoverOptions.ui.h:10
 msgid "Extent"
-msgstr "Extent"
+msgstr "幅度"
 
 #: ui/BoxDotOptions.ui.h:1
 msgid "Highlight focused application"
@@ -490,13 +490,12 @@ msgid "Font color of the minimized application titles"
 msgstr "最小化应用程序标题字体颜色"
 
 #: ui/BoxGroupAppsOptions.ui.h:10
-#, fuzzy
 msgid "Maximum width (px) of the application titles"
-msgstr "应用程序标题最大宽度（像素）（默认值为 160）"
+msgstr "应用程序标题的最大宽度（像素）"
 
 #: ui/BoxGroupAppsOptions.ui.h:11
 msgid "(default is 160)"
-msgstr ""
+msgstr "（默认 160）"
 
 #: ui/BoxGroupAppsOptions.ui.h:12
 msgid "Use a fixed width for the application titles"
@@ -545,14 +544,12 @@ msgid "Allow the panel to be revealed while in fullscreen mode"
 msgstr "允许面板在全屏幕模式下显示"
 
 #: ui/BoxIntellihideOptions.ui.h:10
-#, fuzzy
 msgid "Only hide secondary panels"
-msgstr "仅隐藏次要面板（需要多显示器选项）"
+msgstr "仅隐藏副显示器的面板"
 
 #: ui/BoxIntellihideOptions.ui.h:11
-#, fuzzy
 msgid "(requires multi-monitors option)"
-msgstr "多显示器选项"
+msgstr "（需要启用多显示器选项）"
 
 #: ui/BoxIntellihideOptions.ui.h:12
 msgid "Keyboard shortcut to reveal and hold the panel"
@@ -735,9 +732,8 @@ msgid "<i>Show Details</i> menu item"
 msgstr "<b>显示细节</b> 菜单项"
 
 #: ui/BoxShowApplicationsOptions.ui.h:1
-#, fuzzy
 msgid "Show Applications icon"
-msgstr "“显示应用程序”选项"
+msgstr "显示“应用程序”图标"
 
 #: ui/BoxShowApplicationsOptions.ui.h:2
 msgid "Show Applications icon side padding (px)"
@@ -764,22 +760,20 @@ msgid "Fade duration (ms)"
 msgstr "淡出延时（毫秒）"
 
 #: ui/BoxWindowPreviewOptions.ui.h:1
-#, fuzzy
 msgid "Time (ms) before showing"
-msgstr "显示前的延时（毫秒，默认为 400）"
+msgstr "显示前的延迟（毫秒）"
 
 #: ui/BoxWindowPreviewOptions.ui.h:2
 msgid "(400 is default)"
-msgstr ""
+msgstr "（默认 400）"
 
 #: ui/BoxWindowPreviewOptions.ui.h:3
-#, fuzzy
 msgid "Time (ms) before hiding"
-msgstr "隐藏前的延时（毫秒，默认为 100）"
+msgstr "隐藏前的延迟（毫秒）"
 
 #: ui/BoxWindowPreviewOptions.ui.h:4
 msgid "(100 is default)"
-msgstr ""
+msgstr "（默认 100）"
 
 #: ui/BoxWindowPreviewOptions.ui.h:5
 msgid "Immediate on application icon click"
@@ -902,10 +896,9 @@ msgid "Use custom opacity for the previews background"
 msgstr "为预览背景使用自定义不透明度"
 
 #: ui/BoxWindowPreviewOptions.ui.h:35
-#, fuzzy
 msgid ""
 "If disabled, the previews background have the same opacity as the panel."
-msgstr "如果禁用，预览的背景与面板的不透明度将保持一致"
+msgstr "禁用后，预览背景的透明度与面板相同。"
 
 #: ui/BoxWindowPreviewOptions.ui.h:36
 msgid "Close button and header position"
@@ -971,25 +964,23 @@ msgstr "除正在处于概览状态的窗口外，其它所有窗口的不透明
 
 #: ui/SettingsAbout.ui.h:1
 msgid "Info"
-msgstr ""
+msgstr "信息"
 
 #: ui/SettingsAbout.ui.h:2
-#, fuzzy
 msgid "Version"
-msgstr "版本： "
+msgstr "版本"
 
 #: ui/SettingsAbout.ui.h:3
 msgid "Source"
-msgstr ""
+msgstr "源代码"
 
 #: ui/SettingsAbout.ui.h:4
 msgid "GitHub"
 msgstr "GitHub"
 
 #: ui/SettingsAbout.ui.h:5
-#, fuzzy
 msgid "Export and Import"
-msgstr "导入导出设置"
+msgstr "导出与导入"
 
 #: ui/SettingsAbout.ui.h:6
 msgid "Export and import settings"
@@ -1012,15 +1003,11 @@ msgid "Import from file"
 msgstr "从文件导入"
 
 #: ui/SettingsAbout.ui.h:10
-#, fuzzy
 msgid ""
 "<span size=\"small\">This program comes with ABSOLUTELY NO WARRANTY.\n"
 "See the <a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0."
 "html\">GNU General Public License, version 2 or later</a> for details.</span>"
-msgstr ""
-"<span size=\"small\">本程序不提供任何担保。&#10;请查看 <a href=\"https://www."
-"gnu.org/licenses/old-licenses/gpl-2.0.html\">GNU 通用公共许可证，第二版或更新"
-"版本</a> 以了解详情。</span>"
+msgstr "<span size=\"small\">本程序不附带任何保证。\n详情请参阅 <a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GNU 通用公共许可证第 2 版或更高版本</a>。</span>"
 
 #: ui/SettingsAction.ui.h:1
 msgid "Click action"
@@ -1035,9 +1022,8 @@ msgid "Toggle windows"
 msgstr "切换窗口"
 
 #: ui/SettingsAction.ui.h:10
-#, fuzzy
 msgid "Scroll action"
-msgstr "滚动行为"
+msgstr "滚轮操作"
 
 #: ui/SettingsAction.ui.h:11
 msgid "Scroll panel action"
@@ -1076,9 +1062,8 @@ msgid "Same as panel"
 msgstr "与面板保持一致"
 
 #: ui/SettingsAction.ui.h:20
-#, fuzzy
 msgid "Hotkey overlay"
-msgstr "数字附加显示"
+msgstr "快捷键叠加层"
 
 #: ui/SettingsAction.ui.h:21
 msgid "Use hotkeys to activate apps"
@@ -1092,9 +1077,8 @@ msgstr ""
 "将 Super+(0-9) 作为激活应用程序的快捷键。它也可以和 Shift 或 Ctrl 共同使用。"
 
 #: ui/SettingsBehavior.ui.h:1
-#, fuzzy
 msgid "Applications"
-msgstr "取消应用程序分组"
+msgstr "应用程序"
 
 #: ui/SettingsBehavior.ui.h:2
 msgid "Show favorite applications"
@@ -1118,7 +1102,7 @@ msgstr "取消应用程序分组"
 
 #: ui/SettingsBehavior.ui.h:7
 msgid "Show notification counter badge"
-msgstr ""
+msgstr "显示通知计数徽章"
 
 #: ui/SettingsBehavior.ui.h:8
 msgid "Show window previews on hover"
@@ -1129,9 +1113,8 @@ msgid "Show tooltip on hover"
 msgstr "悬停时显示文字提示"
 
 #: ui/SettingsBehavior.ui.h:10
-#, fuzzy
 msgid "Isolate"
-msgstr "隔离显示器"
+msgstr "隔离"
 
 #: ui/SettingsBehavior.ui.h:11
 msgid "Isolate Workspaces"
@@ -1143,7 +1126,7 @@ msgstr "隔离显示器"
 
 #: ui/SettingsBehavior.ui.h:13
 msgid "Overview"
-msgstr ""
+msgstr "概览"
 
 #: ui/SettingsBehavior.ui.h:14
 msgid "Click empty space to close overview"
@@ -1155,47 +1138,43 @@ msgstr "取消启动时显示概览"
 
 #: ui/SettingsFineTune.ui.h:1
 msgid "Font size"
-msgstr ""
+msgstr "字体大小"
 
 #: ui/SettingsFineTune.ui.h:2
 msgid "Tray Font Size"
-msgstr ""
+msgstr "托盘字体大小"
 
 #: ui/SettingsFineTune.ui.h:3
-#, fuzzy
 msgid "(0 = theme default)"
-msgstr "托盘字体大小&#10;（0 = 主题默认）"
+msgstr "（0 = 主题默认值）"
 
 #: ui/SettingsFineTune.ui.h:4
 msgid "LeftBox Font Size"
-msgstr ""
+msgstr "左侧区域字体大小"
 
 #: ui/SettingsFineTune.ui.h:5
 msgid "Padding"
-msgstr ""
+msgstr "内边距"
 
 #: ui/SettingsFineTune.ui.h:6
 msgid "Tray Item Padding"
-msgstr ""
+msgstr "托盘项内边距"
 
 #: ui/SettingsFineTune.ui.h:7
-#, fuzzy
 msgid "(-1 = theme default)"
-msgstr "LeftBox 边缘空白&#10;（-1 = 主题默认）"
+msgstr "（-1 = 主题默认值）"
 
 #: ui/SettingsFineTune.ui.h:8
-#, fuzzy
 msgid "Status Icon Padding"
-msgstr "状态图标边缘空白&#10;（-1 = 主题默认）"
+msgstr "状态图标内边距"
 
 #: ui/SettingsFineTune.ui.h:9
 msgid "LeftBox Padding"
-msgstr ""
+msgstr "左侧区域内边距"
 
 #: ui/SettingsFineTune.ui.h:10
-#, fuzzy
 msgid "Animate"
-msgstr "动画类型"
+msgstr "动画"
 
 #: ui/SettingsFineTune.ui.h:11
 msgid "Animate switching applications"
@@ -1207,30 +1186,27 @@ msgstr "动画启动新窗口"
 
 #: ui/SettingsFineTune.ui.h:13
 msgid "Gnome functionality"
-msgstr ""
+msgstr "GNOME 功能"
 
 #: ui/SettingsFineTune.ui.h:14
-#, fuzzy
 msgid "Keep original gnome-shell dash"
-msgstr "保留原始 GNOME-Shell Dash（概览）"
+msgstr "保留原始 gnome-shell Dash"
 
 #: ui/SettingsFineTune.ui.h:15
 msgid "(overview)"
-msgstr ""
+msgstr "（概览）"
 
 #: ui/SettingsFineTune.ui.h:16
 msgid "Keep original gnome-shell top panel"
 msgstr "保留原始 GNOME-Shell 顶部面板"
 
 #: ui/SettingsFineTune.ui.h:17
-#, fuzzy
 msgid "Activate panel menu buttons on click only"
-msgstr "仅在点击时激活面板菜单按钮（例如：日期菜单）"
+msgstr "仅点击时激活面板菜单按钮"
 
 #: ui/SettingsFineTune.ui.h:18
-#, fuzzy
 msgid "(e.g. date menu)"
-msgstr "日期菜单"
+msgstr "（例如日期菜单）"
 
 #: ui/SettingsFineTune.ui.h:19
 msgid "Force Activities hot corner on primary monitor"
@@ -1242,13 +1218,12 @@ msgid "App icon secondary menu"
 msgstr "应用图标次级（右键点击）菜单"
 
 #: ui/SettingsFineTune.ui.h:21
-#, fuzzy
 msgid "(right-click menu)"
-msgstr "应用图标次级（右键点击）菜单"
+msgstr "（右键菜单）"
 
 #: ui/SettingsPosition.ui.h:1
 msgid "Panel"
-msgstr ""
+msgstr "面板"
 
 #: ui/SettingsPosition.ui.h:2
 msgid "Display the main panel on"
@@ -1267,14 +1242,12 @@ msgid "Hide and reveal the panel according to preferences"
 msgstr "按照配置隐藏和显示面板"
 
 #: ui/SettingsPosition.ui.h:6
-#, fuzzy
 msgid "Order and Position on monitors"
-msgstr "显示次序和位置"
+msgstr "显示器上的顺序与位置"
 
 #: ui/SettingsPosition.ui.h:7
-#, fuzzy
 msgid "Monitor"
-msgstr "显示器 "
+msgstr "显示器"
 
 #: ui/SettingsPosition.ui.h:8
 msgid "Apply changes to all monitors"
@@ -1285,14 +1258,12 @@ msgid "Panel screen position"
 msgstr "面板屏幕位置"
 
 #: ui/SettingsPosition.ui.h:14
-#, fuzzy
 msgid "Panel thickness"
-msgstr "面板智能隐藏"
+msgstr "面板厚度"
 
 #: ui/SettingsPosition.ui.h:15
-#, fuzzy
 msgid "(default is 48)"
-msgstr "面板厚度&#10;（默认为 48）"
+msgstr "（默认 48）"
 
 #: ui/SettingsPosition.ui.h:17
 #, fuzzy, no-c-format
@@ -1300,49 +1271,44 @@ msgid "Panel length (%)"
 msgstr "面板长度（%）&#10;（默认为 100）"
 
 #: ui/SettingsPosition.ui.h:18
-#, fuzzy
 msgid "(default is 100)"
-msgstr "面板长度（%）&#10;（默认为 100）"
+msgstr "（默认 100）"
 
 #: ui/SettingsPosition.ui.h:19
 msgid "Anchor"
 msgstr "锚点"
 
 #: ui/SettingsPosition.ui.h:23
-#, fuzzy
 msgid "Taskbar Display"
-msgstr "任务栏"
+msgstr "任务栏显示"
 
 #: ui/SettingsStyle.ui.h:1
 msgid "AppIcon style"
-msgstr ""
+msgstr "应用图标样式"
 
 #: ui/SettingsStyle.ui.h:2
-#, fuzzy
 msgid "App Icon Margin"
-msgstr "应用图标边缘空白&#10;（默认为 8）"
+msgstr "应用图标外边距"
 
 #: ui/SettingsStyle.ui.h:3
 msgid "(default is 8)"
-msgstr ""
+msgstr "（默认 8）"
 
 #: ui/SettingsStyle.ui.h:4
-#, fuzzy
 msgid "App Icon Padding"
-msgstr "应用图标边缘空白&#10;（默认为 4）"
+msgstr "应用图标内边距"
 
 #: ui/SettingsStyle.ui.h:5
 msgid "(default is 4)"
-msgstr ""
+msgstr "（默认 4）"
 
 #: ui/SettingsStyle.ui.h:6
 msgid "Animate hovering app icons"
 msgstr "动画悬停应用图标"
 
 #: ui/SettingsStyle.ui.h:7
-#, fuzzy
 msgid "Running indicator"
-msgstr "运行指示器位置"
+msgstr "运行指示器"
 
 #: ui/SettingsStyle.ui.h:8
 msgid "Running indicator position"
@@ -1385,14 +1351,12 @@ msgid "Running indicator style (Unfocused apps)"
 msgstr "运行指示器风格（未取得焦点的应用）"
 
 #: ui/SettingsStyle.ui.h:22
-#, fuzzy
 msgid "Panel style"
-msgstr "面板智能隐藏"
+msgstr "面板样式"
 
 #: ui/SettingsStyle.ui.h:23
-#, fuzzy
 msgid "Override panel theme background color"
-msgstr "覆盖面板主题背景颜色 "
+msgstr "覆盖面板主题背景色"
 
 #: ui/SettingsStyle.ui.h:24
 msgid "Override panel theme background opacity"
@@ -1412,9 +1376,8 @@ msgid "Change opacity when a window gets close to the panel"
 msgstr "在有窗口接近面板时修改不透明度"
 
 #: ui/SettingsStyle.ui.h:30
-#, fuzzy
 msgid "Override panel theme gradient"
-msgstr "覆盖面板主题渐变 "
+msgstr "覆盖面板主题渐变"
 
 #: ui/SettingsStyle.ui.h:32
 #, no-c-format
@@ -1425,6 +1388,271 @@ msgstr "渐变顶部颜色和不透明度（%）"
 #, no-c-format
 msgid "Gradient bottom color and opacity (%)"
 msgstr "渐变底部颜色和不透明度（%）"
+
+#: ui/BoxHighlightAppIconHoverOptions.ui:26
+msgid "Highlight AppIcon color"
+msgstr "高亮应用图标颜色"
+
+#: ui/BoxHighlightAppIconHoverOptions.ui:38
+msgid "Pressed AppIcon color"
+msgstr "按下应用图标颜色"
+
+#: ui/BoxHighlightAppIconHoverOptions.ui:50
+msgid "Highlight AppIcon border radius"
+msgstr "高亮应用图标的圆角半径"
+
+#: ui/BoxHighlightAppIconHoverOptions.ui:51
+msgid "Overrides global border radius (default is 0)"
+msgstr "覆盖全局圆角半径（默认 0）"
+
+#: ui/BoxIntellihideOptions.ui:53
+msgid "Only hide the panel from windows"
+msgstr "仅因窗口而隐藏面板"
+
+#: ui/BoxIntellihideOptions.ui:64
+msgid "Overlapping"
+msgstr "重叠时"
+
+#: ui/BoxIntellihideOptions.ui:80
+msgid "On same monitor"
+msgstr "在同一显示器上"
+
+#: ui/BoxIntellihideOptions.ui:110
+msgid "Touching the monitor's edge with the pointer reveals the panel"
+msgstr "指针触碰显示器边缘时显示面板"
+
+#: ui/BoxIntellihideOptions.ui:126 ui/BoxIntellihideOptions.ui:153
+msgid "Limit to panel length"
+msgstr "限制在面板长度内"
+
+#: ui/BoxIntellihideOptions.ui:137
+msgid "Hovering the panel area keeps the panel revealed"
+msgstr "指针悬停在面板区域时保持显示"
+
+#: ui/BoxIntellihideOptions.ui:164
+msgid "Require pressure at the edge of the monitor to reveal the panel"
+msgstr "需顶住显示器边缘才显示面板"
+
+#: ui/BoxIntellihideOptions.ui:227 ui/BoxOverlayShortcut.ui:65
+msgid "Syntax: &lt;Shift&gt;, &lt;Ctrl&gt;, &lt;Alt&gt;, &lt;Super&gt;"
+msgstr "语法：&lt;Shift&gt;、&lt;Ctrl&gt;、&lt;Alt&gt;、&lt;Super&gt;"
+
+#: ui/BoxIntellihideOptions.ui:240
+msgid "Persist state across restarts"
+msgstr "重启后保持状态"
+
+#: ui/BoxIntellihideOptions.ui:250
+msgid "(respects Gnome \"Do Not Disturb\" and requires show notification counter badge option)"
+msgstr "（遵循 GNOME“请勿打扰”设置，并需要启用“显示通知计数徽章”选项）"
+
+#: ui/BoxIntellihideOptions.ui:251
+msgid "Reveal and hold the panel on notification"
+msgstr "收到通知时显示并保持面板"
+
+#: ui/BoxIntellihideOptions.ui:294
+msgid "Delay before revealing the panel (ms)"
+msgstr "显示面板前的延迟（毫秒）"
+
+#: ui/BoxIsolateMonitorsOptions.ui:21
+msgid "Isolate monitors even when using a single panel"
+msgstr "即使只使用单个面板也隔离显示器"
+
+#: ui/BoxIsolateWorkspacesOptions.ui:22
+msgid "Isolate workspaces in gnome-shell Application Switcher"
+msgstr "在 gnome-shell 应用切换器中隔离工作区"
+
+#: ui/BoxMiddleClickOptions.ui:32 ui/BoxMiddleClickOptions.ui:61
+msgid "Toggle single / Spread multiple"
+msgstr "切换单个/展开多个"
+
+#: ui/BoxOverlayShortcut.ui:78
+msgid "On secondary monitors, show the overlay on icons matching the primary monitor"
+msgstr "在副显示器上，对与主显示器匹配的图标显示叠加层"
+
+#: ui/BoxOverlayShortcut.ui:79
+msgid "Show the overlay on all monitors"
+msgstr "在所有显示器上显示叠加层"
+
+#: ui/BoxSecondaryMenuOptions.ui:30
+msgid "<i>App Details</i> menu item"
+msgstr "<i>应用详情</i>菜单项"
+
+#: ui/BoxSecondaryMenuOptions.ui:31
+msgid "<i>App Details</i> is only available when Gnome Software is installed"
+msgstr "仅在已安装 GNOME 软件时提供<i>应用详情</i>"
+
+#: src/prefs.js:210 src/prefs.js:211
+msgid "About"
+msgstr "关于"
+
+#: ui/SettingsAbout.ui:96
+msgid "Sponsored and originally developed by"
+msgstr "赞助者与最初开发者"
+
+#: src/appIcons.js:598 src/appIcons.js:600
+msgid "Action"
+msgstr "操作"
+
+#: ui/SettingsAction.ui:154
+msgid "Application icons context menu"
+msgstr "应用图标上下文菜单"
+
+#: ui/SettingsAction.ui:158
+msgid "Secondary menu"
+msgstr "次级菜单"
+
+#: ui/SettingsAction.ui:179
+msgid "Panel context menu entries"
+msgstr "面板上下文菜单项"
+
+#: ui/SettingsAction.ui:190
+msgid "Add entry"
+msgstr "添加条目"
+
+#: src/prefs.js:198 src/prefs.js:199
+msgid "Behavior"
+msgstr "行为"
+
+#: src/appIcons.js:217 src/appIcons.js:218
+msgid "Hover"
+msgstr "悬停"
+
+#: ui/SettingsFineTune.ui:38
+msgid "Fine-Tune"
+msgstr "微调"
+
+#: src/intellihide.js:117 src/intellihide.js:136
+msgid "Position"
+msgstr "位置"
+
+#: ui/SettingsPosition.ui:111
+msgid "Panel monitor position"
+msgstr "面板位置"
+
+#: ui/SettingsPosition.ui:169
+msgid "Panel length"
+msgstr "面板长度"
+
+#: src/panel.js:291 src/prefs.js:172
+msgid "Dynamic"
+msgstr "动态"
+
+#: src/appIcons.js:175 src/appIcons.js:193
+msgid "Style"
+msgstr "样式"
+
+#: ui/SettingsStyle.ui:76
+msgid "Global style"
+msgstr "全局样式"
+
+#: ui/SettingsStyle.ui:79
+msgid "Border radius"
+msgstr "圆角半径"
+
+#: ui/SettingsStyle.ui:155
+msgid "Highlight hovering app icons"
+msgstr "高亮悬停的应用图标"
+
+#: ui/SettingsStyle.ui:96 ui/SettingsStyle.ui:179
+msgid "Icon style"
+msgstr "图标样式"
+
+#: ui/SettingsStyle.ui:184
+msgid "Normal"
+msgstr "正常"
+
+#: ui/SettingsStyle.ui:185
+msgid "Symbolic"
+msgstr "符号"
+
+#: ui/SettingsStyle.ui:186
+msgid "Grayscale"
+msgstr "灰度"
+
+#: ui/BoxHighlightAppIconHoverOptions.ui:51 ui/SettingsStyle.ui:291
+msgid "(default is 0)"
+msgstr "（默认 0）"
+
+#: ui/SettingsStyle.ui:292
+msgid "Side margins"
+msgstr "两侧外边距"
+
+#: ui/SettingsStyle.ui:308
+msgid "Top and bottom margins"
+msgstr "上下外边距"
+
+#: ui/SettingsStyle.ui:324
+msgid "Side padding"
+msgstr "两侧内边距"
+
+#: ui/SettingsStyle.ui:340
+msgid "Top and bottom padding"
+msgstr "上下内边距"
+
+#: src/prefs.js:1488 ui/SettingsStyle.ui:477
+msgid "Panel border"
+msgstr "面板边框"
+
+#: ui/SettingsStyle.ui:487
+msgid "Override border color"
+msgstr "覆盖边框颜色"
+
+#: ui/SettingsStyle.ui:504
+msgid "Border thickness"
+msgstr "边框厚度"
+
+#: src/appIcons.js:2333
+msgid "Gnome Settings"
+msgstr "GNOME 设置"
+
+#: src/appIcons.js:1950 src/appIcons.js:1951
+msgid "Quit %d Window"
+msgid_plural "Quit %d Windows"
+msgstr[0] "退出 %d 个窗口"
+
+#: src/extension.js:92
+msgid "Dash to Panel has been updated!"
+msgstr "Dash to Panel 已更新!"
+
+#: src/extension.js:93
+msgid "You are now running version"
+msgstr "当前运行的版本为"
+
+#: src/panel.js:230 src/panelManager.js:937
+msgid "Top Bar"
+msgstr "顶栏"
+
+#: src/prefs.js:2591
+msgid "Isolate Workspaces options"
+msgstr "隔离工作区选项"
+
+#: src/prefs.js:2627
+msgid "Isolate monitors options"
+msgstr "隔离显示器选项"
+
+#: src/appIcons.js:535 src/appIcons.js:1944
+msgid "Text"
+msgstr "文本"
+
+#: src/prefs.js:3031
+msgid "Command"
+msgstr "命令"
+
+#: src/overview.js:86 src/prefs.js:3063
+msgid "Remove"
+msgstr "移除"
+
+#: src/prefs.js:3769
+msgid "App icon highlight options"
+msgstr "应用图标高亮选项"
+
+#: src/windowPreview.js:1151
+msgid "Move to current Workspace"
+msgstr "移动到当前工作区"
+
+#: src/extension.js:99
+msgid "See what's new"
+msgstr "查看新内容"
 
 #, javascript-format
 #~ msgid "%d ."
@@ -1442,32 +1670,14 @@ msgstr "渐变底部颜色和不透明度（%）"
 #~ msgid "Custom Show Applications image icon"
 #~ msgstr "自定义“显示应用程序”图标图像"
 
-#~ msgid "Position"
-#~ msgstr "位置"
-
-#~ msgid "Style"
-#~ msgstr "风格"
-
 #~ msgid "Top Bar > Show App Menu must be enabled in Tweak Tool"
 #~ msgstr "必须在优化工具中启用顶栏 > 显示应用菜单"
-
-#~ msgid "Behavior"
-#~ msgstr "习惯"
-
-#~ msgid "Action"
-#~ msgstr "行为"
 
 #~ msgid "LeftBox Font Size&#10;(0 = theme default)"
 #~ msgstr "LeftBox 字体大小&#10;（0 = 主题默认）"
 
 #~ msgid "Tray Item Padding&#10;(-1 = theme default)"
 #~ msgstr "托盘项边缘空白&#10;（-1 = 主题默认）"
-
-#~ msgid "Fine-Tune"
-#~ msgstr "微调"
-
-#~ msgid "About"
-#~ msgstr "关于"
 
 #~ msgid "Top, with plugin icons collapsed to bottom"
 #~ msgstr "顶部，并且插件图标收缩到底部"
