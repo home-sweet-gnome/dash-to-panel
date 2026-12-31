@@ -471,11 +471,13 @@ export const Intellihide = class {
 
       //the user is trying to reveal the panel
       if (this._monitor.inFullscreen && !mouseBtnIsPressed) {
+            if (!SETTINGS.get_boolean('intellihide-show-in-fullscreen')) this._hover = false
         return SETTINGS.get_boolean('intellihide-show-in-fullscreen')
       }
 
       return !mouseBtnIsPressed
     }
+    
 
     if (
       Main.overview.visibleTarget ||
