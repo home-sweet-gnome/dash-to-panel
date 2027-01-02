@@ -63,6 +63,7 @@ export const PanelStyle = class {
   }
 
   _applyStyles() {
+    this._watchedActors = new Map()
     this._rightBoxOperations = []
 
     let trayPadding = SETTINGS.get_int('tray-padding')
@@ -210,8 +211,6 @@ export const PanelStyle = class {
       (container, actor) => {
         if (this._rightBoxOperations.length && !this._ignoreAddedChild)
           this._recursiveApply(actor, this._rightBoxOperations)
-
-        this._ignoreAddedChild = 0
       },
     )
     this._centerBoxActorAddedID = this.panel._centerBox.connect(
@@ -219,20 +218,20 @@ export const PanelStyle = class {
       (container, actor) => {
         if (this._centerBoxOperations.length && !this._ignoreAddedChild)
           this._recursiveApply(actor, this._centerBoxOperations)
-
-        this._ignoreAddedChild = 0
       },
     )
     this._leftBoxActorAddedID = this.panel._leftBox.connect(
       'child-added',
       (container, actor) => {
-        if (this._leftBoxOperations.length)
+        if (this._leftBoxOperations.length && !this._ignoreAddedChild)
           this._recursiveApply(actor, this._leftBoxOperations)
       },
     )
   }
 
   _removeStyles() {
+    this._unwatchActors()
+
     /* disconnect signal */
     if (this._rightBoxActorAddedID)
       this.panel._rightBox.disconnect(this._rightBoxActorAddedID)
@@ -287,11 +286,39 @@ export const PanelStyle = class {
     }
 
     if (actor.get_children) {
+      if (!restore) this._watchActor(actor, operations)
+
       let children = actor.get_children()
       for (let i in children) {
         this._recursiveApply(children[i], operations, restore)
       }
     }
+  }
+
+  // Descendants can be added after the styles are applied, e.g. gnome-shell
+  // populates the quick settings indicators asynchronously on startup
+  _watchActor(actor, operations) {
+    this._unwatchActor(actor)
+
+    this._watchedActors.set(actor, [
+      actor.connect('child-added', (container, child) => {
+        if (!this._ignoreAddedChild) this._recursiveApply(child, operations)
+      }),
+      actor.connect('destroy', () => this._watchedActors.delete(actor)),
+    ])
+  }
+
+  _unwatchActor(actor) {
+    let ids = this._watchedActors.get(actor)
+
+    if (ids) {
+      ids.forEach((id) => actor.disconnect(id))
+      this._watchedActors.delete(actor)
+    }
+  }
+
+  _unwatchActors() {
+    for (let actor of [...this._watchedActors.keys()]) this._unwatchActor(actor)
   }
 
   _overrideStyle(actor, styleLine, operationIdx) {
@@ -333,11 +360,13 @@ export const PanelStyle = class {
         actorIndex = children.indexOf(actor)
       }
 
-      this._ignoreAddedChild =
-        [this.panel._centerBox, this.panel._rightBox].indexOf(parent) >= 0
+      // the actor is only reinserted, don't handle it as a new child
+      this._ignoreAddedChild = true
 
       parent.remove_child(actor)
       parent.insert_child_at_index(actor, actorIndex)
+
+      this._ignoreAddedChild = false
     }
   }
 }
